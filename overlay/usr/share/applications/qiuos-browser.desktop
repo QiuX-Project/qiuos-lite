@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Przegladarka
+Comment=Przegladarka internetowa Falkon
+Exec=falkon
+Icon=web-browser
+Terminal=false
+Type=Application
+Categories=Network;WebBrowser;

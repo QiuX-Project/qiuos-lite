@@ -1,37 +1,4 @@
 #!/bin/sh
-# ==============================================================================
-#  QiuOS Lite 1.0 (Violet Edition) - Bulletproof GUI Session Launcher
-#  Detects DRM device. If KMS/Wayland DRM is missing, instantly starts X11 desktop!
-# ==============================================================================
-
-# Clear any console garbage
+# QiuOS Lite 1.0 (Violet Edition) - Direct Graphical Session Launcher
 clear
-
-export XDG_RUNTIME_DIR="/run/user/$(id -u)"
-if [ ! -d "$XDG_RUNTIME_DIR" ]; then
-    mkdir -p "$XDG_RUNTIME_DIR" 2>/dev/null || export XDG_RUNTIME_DIR="/tmp/xdg-runtime-$(id -u)"
-    mkdir -p "$XDG_RUNTIME_DIR"
-    chmod 0700 "$XDG_RUNTIME_DIR"
-fi
-
-# Load DRM / Framebuffer modules
-modprobe vmwgfx 2>/dev/null || true
-modprobe bochs 2>/dev/null || true
-modprobe virtio_gpu 2>/dev/null || true
-
-# Check if DRM device (/dev/dri/card0) exists
-if [ -e /dev/dri/card0 ] && command -v labwc >/dev/null 2>&1; then
-    # Wayland session
-    export XDG_SESSION_TYPE=wayland
-    export XDG_CURRENT_DESKTOP=wlroots
-    export MOZ_ENABLE_WAYLAND=1
-    export QT_QPA_PLATFORM=wayland
-    export GDK_BACKEND=wayland,x11
-    export WLR_NO_HARDWARE_CURSORS=1
-    export WLR_RENDERER_ALLOW_SOFTWARE=1
-    export LIBGL_ALWAYS_SOFTWARE=1
-    exec dbus-run-session labwc
-else
-    # 100% Rock-Solid Fallback: X11 Desktop (starts everywhere, even on raw BIOS VESA/VGA!)
-    exec startx /usr/local/bin/qiuos-xsession
-fi
+exec startx /usr/local/bin/qiuos-xsession >/dev/null 2>&1

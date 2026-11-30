@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""
+QiuOS Lite 1.0 (Ubuntu Edition) - Graphical Welcome & Setup Installer (GTK3)
+Clean purple UI: choose 'Tryb Live' or 'Zainstaluj QiuOS (Setup)'.
+"""
+
+import os
+import subprocess
+import threading
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GLib
+
+
+CSS = b"""
+window {
+    background-color: #120924;
+    color: #f3e8ff;
+    font-family: "JetBrains Mono", "Sans", sans-serif;
+}
+.title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #f5d0fe;
+}
+.subtitle {
+    font-size: 13px;
+    color: #c4b5fd;
+}
+button.live-btn {
+    background: #241442;
+    color: #f3e8ff;
+    border: 1px solid #a855f7;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 700;
+}
+button.live-btn:hover {
+    background: #3b1f6e;
+}
+button.install-btn {
+    background: linear-gradient(135deg, #9333ea, #c026d3);
+    color: #ffffff;
+    border: 1px solid #e879f9;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 700;
+}
+button.install-btn:hover {
+    background: #a855f7;
+}
+combobox button {
+    background: #1e1238;
+    color: #f3e8ff;
+    border: 1px solid #7e22ce;
+    border-radius: 8px;
+}
+progressbar trough {
+    background-color: #1e1238;
+    border-radius: 8px;
+    min-height: 12px;
+}
+progressbar progress {
+    background-color: #c026d3;
+    border-radius: 8px;
+}
+"""
+
+
+def list_disks() -> list[tuple[str, str]]:
+    try:
+        out = subprocess.check_output(
+            ["lsblk", "-dpno", "NAME,SIZE,MODEL,TYPE"], text=True
+        )
+        disks = []
+        for line in out.strip().splitlines():
+            parts = line.split()
+            if len(parts) >= 2 and parts[-1] == "disk" and "/dev/loop" not in parts[0]:
+                dev = parts[0]
+                size = parts[1]
+                model = " ".join(parts[2:-1]) if len(parts) > 3 else "Dysk"
+                disks.append((dev, f"{dev} ({size} - {model})"))
+        return disks
+    except Exception:
+        return [("/dev/sda", "/dev/sda (Domyslny dysk)")]
+
+
+class QiuOSSetupWindow(Gtk.Window):
+    def __init__(self, start_installer: bool = False):
+        super().__init__(title="QiuOS Lite 1.0 — QiuX Project")
+        self.set_default_size(520, 360)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+
+        provider = Gtk.CssProvider()
+        provider.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_screen(
+            Gdk.Screen.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
+        self.stack = Gtk.Stack()
+        self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT_RIGHT)
+        self.add(self.stack)
+
+        self._build_welcome_page()
+        self._build_installer_page()
+
+        if start_installer:
+            self.stack.set_visible_child_name("installer")
+
+    def _build_welcome_page(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        box.set_margin_top(28)
+        box.set_margin_bottom(28)
+        box.set_margin_start(36)
+        box.set_margin_end(36)
+
+        logo_path = "/usr/share/plymouth/themes/qiuos/qiuos-logo.png"
+        if os.path.exists(logo_path):
+            pix = Gdk.pixbuf_new_from_file_at_scale(logo_path, 110, 110, True)
+            img = Gtk.Image.new_from_pixbuf(pix)
+            box.pack_start(img, False, False, 0)
+
+        title = Gtk.Label(label="Witaj w QiuOS Lite")
+        title.get_style_context().add_class("title")
+        box.pack_start(title, False, False, 0)
+
+        sub = Gtk.Label(label="QiuX Project • Ubuntu Base • Wybierz tryb pracy:")
+        sub.get_style_context().add_class("subtitle")
+        box.pack_start(sub, False, False, 0)
+
+        btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+        btn_box.set_homogeneous(True)
+        btn_box.set_margin_top(12)
+
+        live_btn = Gtk.Button(label="Tryb Live (Wypróbuj)")
+        live_btn.get_style_context().add_class("live-btn")
+        live_btn.connect("clicked", lambda _: Gtk.main_quit())
+
+        inst_btn = Gtk.Button(label="Zainstaluj QiuOS (Setup)")
+        inst_btn.get_style_context().add_class("install-btn")
+        inst_btn.connect("clicked", lambda _: self.stack.set_visible_child_name("installer"))
+
+        btn_box.pack_start(live_btn, True, True, 0)
+        btn_box.pack_start(inst_btn, True, True, 0)
+        box.pack_start(btn_box, False, False, 0)
+
+        self.stack.add_named(box, "welcome")
+
+    def _build_installer_page(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        box.set_margin_top(28)
+        box.set_margin_bottom(28)
+        box.set_margin_start(36)
+        box.set_margin_end(36)
+
+        title = Gtk.Label(label="Instalator QiuOS Lite (Setup)")
+        title.get_style_context().add_class("title")
+        box.pack_start(title, False, False, 0)
+
+        sub = Gtk.Label(label="Wybierz dysk docelowy (wszystkie dane na dysku zostana zastapione):")
+        sub.get_style_context().add_class("subtitle")
+        sub.set_line_wrap(True)
+        box.pack_start(sub, False, False, 0)
+
+        self.disk_combo = Gtk.ComboBoxText()
+        self.disks = list_disks()
+        for dev, desc in self.disks:
+            self.disk_combo.append(dev, desc)
+        if self.disks:
+            self.disk_combo.set_active(0)
+        box.pack_start(self.disk_combo, False, False, 4)
+
+        self.status_label = Gtk.Label(label="Gotowy do instalacji.")
+        self.status_label.get_style_context().add_class("subtitle")
+        box.pack_start(self.status_label, False, False, 2)
+
+        self.progress = Gtk.ProgressBar()
+        box.pack_start(self.progress, False, False, 4)
+
+        btn_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        btn_box.set_homogeneous(True)
+
+        back_btn = Gtk.Button(label="Wstecz")
+        back_btn.get_style_context().add_class("live-btn")
+        back_btn.connect("clicked", lambda _: self.stack.set_visible_child_name("welcome"))
+
+        self.go_btn = Gtk.Button(label="Rozpocznij instalacje")
+        self.go_btn.get_style_context().add_class("install-btn")
+        self.go_btn.connect("clicked", self._on_install)
+
+        btn_box.pack_start(back_btn, True, True, 0)
+        btn_box.pack_start(self.go_btn, True, True, 0)
+        box.pack_start(btn_box, False, False, 8)
+
+        self.stack.add_named(box, "installer")
+
+    def _on_install(self, _btn):
+        disk = self.disk_combo.get_active_id()
+        if not disk:
+            return
+        self.go_btn.set_sensitive(False)
+        self.disk_combo.set_sensitive(False)
+        threading.Thread(target=self._run_install, args=(disk,), daemon=True).start()
+
+    def _set_status(self, text: str, frac: float):
+        GLib.idle_add(self.status_label.set_text, text)
+        GLib.idle_add(self.progress.set_fraction, frac)
+
+    def _run_install(self, disk: str):
+        try:
+            self._set_status(f"Przygotowanie dysku {disk}...", 0.1)
+            part = f"{disk}p1" if "nvme" in disk else f"{disk}1"
+            cmd = f"""
+set -e
+parted -s {disk} mklabel msdos
+parted -s {disk} mkpart primary ext4 1MiB 100%
+parted -s {disk} set 1 boot on
+mkfs.ext4 -F {part}
+mkdir -p /mnt/target
+mount {part} /mnt/target
+"""
+            subprocess.run(["sudo", "bash", "-c", cmd], check=True)
+            self._set_status("Kopiowanie systemu QiuOS Lite na dysk...", 0.35)
+            subprocess.run(
+                [
+                    "sudo", "rsync", "-aAX",
+                    "--exclude=/dev/*", "--exclude=/proc/*", "--exclude=/sys/*",
+                    "--exclude=/tmp/*", "--exclude=/run/*", "--exclude=/mnt/*",
+                    "--exclude=/media/*", "--exclude=/cdrom/*", "--exclude=/lib/live/*",
+                    "/", "/mnt/target/"
+                ],
+                check=True,
+            )
+            self._set_status("Konfiguracja rozruchu GRUB...", 0.8)
+            grub_cmd = f"""
+set -e
+for d in dev proc sys run; do mount --bind /$d /mnt/target/$d; done
+chroot /mnt/target grub-install {disk}
+chroot /mnt/target update-grub
+for d in run sys proc dev; do umount /mnt/target/$d; done
+umount /mnt/target
+"""
+            subprocess.run(["sudo", "bash", "-c", grub_cmd], check=True)
+            self._set_status("Instalacja zakonczona! Mozesz zrestartowac komputer.", 1.0)
+        except Exception as exc:
+            self._set_status(f"Blad instalacji: {exc}", 0.0)
+            GLib.idle_add(self.go_btn.set_sensitive, True)
+            GLib.idle_add(self.disk_combo.set_sensitive, True)
+
+
+if __name__ == "__main__":
+    import sys
+    start_inst = "--install" in sys.argv
+    win = QiuOSSetupWindow(start_installer=start_inst)
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()

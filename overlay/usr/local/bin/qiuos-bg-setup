@@ -1,0 +1,10 @@
+#!/bin/sh
+# Silent background Python 3 environment setup (runs automatically on boot)
+LOCK_FILE="/tmp/.qiuos-python-ready"
+rm -f "$LOCK_FILE"
+
+if command -v python3 >/dev/null 2>&1; then
+    mkdir -p "$HOME/.local/share/qiuos"
+    python3 -m pip --version >/dev/null 2>&1 || true
+    touch "$LOCK_FILE"
+fi

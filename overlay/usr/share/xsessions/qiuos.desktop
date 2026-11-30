@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=QiuOS Lite
+Comment=QiuOS Lite Violet Desktop
+Exec=/usr/local/bin/qiuos-xsession
+Type=Application
+DesktopNames=QiuOS

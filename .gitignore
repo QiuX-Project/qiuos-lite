@@ -1,6 +1,8 @@
 dist/
+win-unpacked/
 __pycache__/
 *.pyc
 *.iso
 *.iso.sha256
 *.apkovl.tar.gz
+*.exe

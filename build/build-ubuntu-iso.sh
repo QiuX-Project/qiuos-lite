@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# ==============================================================================
+#  QiuOS Lite 1.0 (Ubuntu 24.04 LTS Base) — Bootable Live + Installer ISO Builder
+#  Zero boot text (Plymouth QiuX Logo), LightDM autologin, Plank Dock, Python 3
+# ==============================================================================
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT_DIR="${OUT_DIR:-$REPO_ROOT/dist}"
+WORK_DIR="/tmp/qiuos-ubuntu-build"
+CHROOT="$WORK_DIR/chroot"
+ISO_DIR="$WORK_DIR/iso"
+ISO_NAME="qiuos-lite-1.0-amd64.iso"
+
+echo "============================================================"
+echo "  ◈ Building QiuOS Lite 1.0 (Ubuntu 24.04 LTS Base)"
+echo "============================================================"
+
+rm -rf "$WORK_DIR"
+mkdir -p "$CHROOT" "$ISO_DIR/live" "$ISO_DIR/boot/grub" "$OUT_DIR"
+
+# 1. Host build dependencies
+apt-get update
+DEBIAN_FRONTEND=noninteractive apt-get install -y \
+    debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+
+# 2. Bootstrap minimal Ubuntu 24.04 (Noble Numbat)
+debootstrap --arch=amd64 --variant=minbase noble "$CHROOT" http://archive.ubuntu.com/ubuntu/
+
+# 3. Mount virtual filesystems for chroot
+mount --bind /dev "$CHROOT/dev"
+mount --bind /dev/pts "$CHROOT/dev/pts"
+mount -t proc proc "$CHROOT/proc"
+mount -t sysfs sysfs "$CHROOT/sys"
+
+cleanup() {
+    umount -lf "$CHROOT/dev/pts" 2>/dev/null || true
+    umount -lf "$CHROOT/dev" 2>/dev/null || true
+    umount -lf "$CHROOT/proc" 2>/dev/null || true
+    umount -lf "$CHROOT/sys" 2>/dev/null || true
+}
+trap cleanup EXIT
+
+# 4. Copy QiuOS overlay (wallpapers, Plymouth theme, Plank dock, setup GUI, themes)
+cp -a "$REPO_ROOT/overlay/." "$CHROOT/"
+find "$CHROOT/etc" "$CHROOT/usr/local/bin" "$CHROOT/usr/share/plymouth" "$CHROOT/usr/share/applications" "$CHROOT/usr/share/xsessions" -type f 2>/dev/null | while IFS= read -r f; do
+    sed -i 's/\r$//' "$f" 2>/dev/null || true
+done
+chmod 0755 "$CHROOT/usr/local/bin/qiuos-"*
+
+# 5. Configure apt repositories inside chroot
+cat > "$CHROOT/etc/apt/sources.list" <<'EOF'
+deb http://archive.ubuntu.com/ubuntu/ noble main restricted universe multiverse
+deb http://archive.ubuntu.com/ubuntu/ noble-updates main restricted universe multiverse
+deb http://security.ubuntu.com/ubuntu/ noble-security main restricted universe multiverse
+EOF
+
+# 6. Install kernel, live-boot, Plymouth, Xorg, LightDM, Plank, Python 3 & apps inside chroot
+chroot "$CHROOT" /bin/bash -e <<'CHROOT_EOF'
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+
+apt-get install -y --no-install-recommends \
+    linux-image-generic \
+    live-boot \
+    systemd-sysv \
+    grub-pc \
+    parted \
+    rsync \
+    dosfstools \
+    plymouth \
+    plymouth-label \
+    xorg \
+    xserver-xorg-video-vmware \
+    xserver-xorg-video-vesa \
+    openbox \
+    picom \
+    plank \
+    tint2 \
+    feh \
+    rofi \
+    lightdm \
+    lightdm-gtk-greeter \
+    thunar \
+    xfce4-terminal \
+    mousepad \
+    falkon \
+    htop \
+    papirus-icon-theme \
+    fonts-jetbrains-mono \
+    python3 \
+    python3-pip \
+    python3-gi \
+    gir1.2-gtk-3.0 \
+    python3-tk \
+    network-manager \
+    pulseaudio \
+    sudo \
+    locales \
+    open-vm-tools-desktop
+
+locale-gen en_US.UTF-8 pl_PL.UTF-8
+
+# Create live user 'qiu' (password: qiu) with passwordless sudo
+if ! id qiu >/dev/null 2>&1; then
+    useradd -m -s /bin/bash -G sudo,video,audio,netdev qiu
+    echo "qiu:qiu" | chpasswd
+fi
+echo "qiu ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/qiu
+chmod 0440 /etc/sudoers.d/qiu
+
+# Copy desktop & dock configs to user 'qiu'
+cp -a /etc/skel/. /home/qiu/
+chown -R qiu:qiu /home/qiu
+
+# Configure LightDM autologin directly into QiuOS graphical session (zero tty text!)
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-qiuos.conf <<'EOF'
+[Seat:*]
+autologin-user=qiu
+autologin-user-timeout=0
+user-session=qiuos
+EOF
+
+# Set QiuOS Violet Plymouth Boot Splash (glowing QiuX logo only)
+update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
+    /usr/share/plymouth/themes/qiuos/qiuos.plymouth 200
+update-alternatives --set default.plymouth /usr/share/plymouth/themes/qiuos/qiuos.plymouth
+update-initramfs -u
+
+# Enable NetworkManager & LightDM
+systemctl enable NetworkManager
+systemctl enable lightdm
+
+# Clean apt cache to keep ISO compact
+apt-get clean
+rm -rf /var/lib/apt/lists/*
+CHROOT_EOF
+
+# 7. Unmount chroot virtual filesystems before packing squashfs
+cleanup
+
+# 8. Copy kernel & initrd to ISO
+cp "$CHROOT"/boot/vmlinuz-* "$ISO_DIR/live/vmlinuz"
+cp "$CHROOT"/boot/initrd.img-* "$ISO_DIR/live/initrd"
+
+# 9. Pack root filesystem into squashfs
+mksquashfs "$CHROOT" "$ISO_DIR/live/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
+
+# 10. Configure clean GRUB bootloader (zero console text, straight to Plymouth logo)
+cat > "$ISO_DIR/boot/grub/grub.cfg" <<'EOF'
+set timeout=2
+set default=0
+
+menuentry "QiuOS Lite — Uruchom (Live / Instalator)" {
+    linux /live/vmlinuz boot=live components quiet splash vt.global_cursor_default=0 loglevel=0
+    initrd /live/initrd
+}
+
+menuentry "QiuOS Lite — Tryb bezpiecznej grafiki" {
+    linux /live/vmlinuz boot=live components nomodeset quiet splash loglevel=0
+    initrd /live/initrd
+}
+EOF
+
+# 11. Build hybrid BIOS + UEFI bootable ISO
+grub-mkrescue -o "$OUT_DIR/$ISO_NAME" "$ISO_DIR" -- -volid "QIUOS_LITE"
+
+cd "$OUT_DIR"
+sha256sum "$ISO_NAME" > "${ISO_NAME}.sha256"
+ls -lh "$OUT_DIR/$ISO_NAME"

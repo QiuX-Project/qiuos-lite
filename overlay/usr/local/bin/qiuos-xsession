@@ -1,28 +1,23 @@
 #!/bin/sh
-# QiuOS Lite X11 Session (Violet Edition - Full Rice Desktop)
-clear
+# QiuOS Lite Graphical Desktop Session (Ubuntu Edition)
 xsetroot -cursor_name left_ptr 2>/dev/null || true
 
-# Set best resolution for VMware / QEMU / bare-metal
+# Best VMware / Monitor resolution
 xrandr -s 1920x1080 2>/dev/null || xrandr -s 1440x900 2>/dev/null || xrandr -s 1366x768 2>/dev/null || xrandr -s 1280x720 2>/dev/null || true
 
-# Set crisp low-poly purple cyber wallpaper
+# Wallpaper
 feh --bg-fill /usr/share/backgrounds/qiuos/qiuos-cyber.png 2>/dev/null || true
 
-# Start Picom compositor (blur, rounded corners, transparency, shadows)
+# Compositor (blur, rounded corners, shadows)
 picom --config ~/.config/picom/picom.conf -b 2>/dev/null || true
 
-# Start Top Bar & Floating Bottom Glass Dock
+# Sleek Top Bar + Real Floating Bottom Dock (Plank)
 tint2 -c ~/.config/tint2/top.tint2rc &
-tint2 -c ~/.config/tint2/dock.tint2rc &
+plank &
 
-# Launch File Manager & Transparent Zsh Terminal on first view (like a full Linux desktop)
-(
-    sleep 1
-    thunar ~ >/dev/null 2>&1 &
-    sleep 0.4
-    xfce4-terminal --geometry=88x24+70+90 >/dev/null 2>&1 &
-) &
+# Show clean Live vs Setup Welcome Window on Live boot
+if [ -d /run/live ] || grep -q "boot=live" /proc/cmdline 2>/dev/null; then
+    (sleep 0.8 && /usr/local/bin/qiuos-setup-gui) &
+fi
 
-# Window manager
 exec openbox

@@ -1,5 +1,5 @@
 # QiuOS Lite (Violet Edition) - Zsh Cyber Prompt
-export EDITOR=nano
+export EDITOR=mousepad
 export TERM=xterm-256color
 
 HISTFILE=~/.zsh_history
@@ -18,7 +18,7 @@ alias ls='ls --color=auto'
 alias ll='ls -lah --color=auto'
 alias sys='fastfetch'
 
-# Show fastfetch once when opening a fresh interactive terminal
-if [ -z "$QIUOS_NO_FETCH" ] && command -v fastfetch >/dev/null 2>&1; then
+# Only show fastfetch inside a graphical terminal window, never on raw tty1
+if [ -n "$DISPLAY" ] && command -v fastfetch >/dev/null 2>&1; then
     fastfetch
 fi

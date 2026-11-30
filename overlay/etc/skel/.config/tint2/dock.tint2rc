@@ -1,24 +1,25 @@
-# QiuOS Lite (Violet Edition) - Floating Bottom Glass Dock
-# Background 1: Dock pill
-rounded = 16
+# QiuOS Lite (Violet Edition) - True Floating Bottom Glass Dock
+# Background 1: Dock pill (auto-shrinks to fit icons)
+rounded = 18
 border_width = 1
 border_sides = TBLR
-background_color = #120924 88
-border_color = #a855f7 60
+background_color = #120924 90
+border_color = #a855f7 65
 
 # Background 2: Icon hover
-rounded = 10
+rounded = 12
 border_width = 1
 border_sides = TBLR
-background_color = #9333ea 55
-border_color = #e879f9 75
+background_color = #9333ea 60
+border_color = #e879f9 80
 
-# Panel
+# Panel (auto-shrinks horizontally to wrap icons cleanly)
 panel_items = L
 panel_position = bottom center horizontal
-panel_size = 330 56
+panel_size = 0 62
+panel_shrink = 1
 panel_margin = 0 12
-panel_padding = 12 6 8
+panel_padding = 12 6 10
 panel_background_id = 1
 wm_menu = 0
 panel_dock = 0
@@ -29,12 +30,13 @@ strut_policy = none
 launcher_padding = 10 4 10
 launcher_background_id = 0
 launcher_icon_theme = Papirus-Dark
-launcher_icon_size = 38
+launcher_icon_size = 42
 launcher_icon_asb = 100 0 0
 launcher_tooltip = 1
 launcher_item_app = /usr/share/applications/qiuos-apps.desktop
 launcher_item_app = /usr/share/applications/thunar.desktop
+launcher_item_app = /usr/share/applications/qiuos-browser.desktop
 launcher_item_app = /usr/share/applications/qiuos-terminal.desktop
 launcher_item_app = /usr/share/applications/qiuos-monitor.desktop
-launcher_item_app = /usr/share/applications/qiuos-welcome.desktop
+launcher_item_app = /usr/share/applications/qiuos-install.desktop
 launcher_item_app = /usr/share/applications/qiuos-power.desktop

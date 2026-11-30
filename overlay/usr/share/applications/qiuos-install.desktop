@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Zainstaluj QiuOS
 Comment=Instalator QiuOS Lite na dysk
-Exec=xfce4-terminal --title="QiuOS Installer" -e /usr/local/bin/qiuos-install
+Exec=/usr/local/bin/qiuos-setup-gui --install
 Icon=drive-harddisk
 Terminal=false
 Type=Application

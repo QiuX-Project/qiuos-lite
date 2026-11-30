@@ -1,33 +1,21 @@
 #!/bin/sh
-# QiuOS Lite - Power Menu (works in both X11 Rofi & Wayland Wofi)
+# QiuOS Lite - Power Menu (Rofi)
 
-MENU_ITEMS="󰐥  Wylacz komputer\n󰜉  Uruchom ponownie\n󰍃  Wyloguj sesje\n󰆓  Zainstaluj QiuOS na dysk"
+MENU_ITEMS="⏻  Wylacz komputer\n⟳  Uruchom ponownie\n⎋  Wyloguj sesje\n💾  Zainstaluj QiuOS na dysk"
 
-if [ -n "$WAYLAND_DISPLAY" ] && command -v wofi >/dev/null 2>&1; then
-    CHOICE=$(printf "$MENU_ITEMS" | wofi --dmenu --prompt "Zasilanie QiuOS Lite" --width 340 --height 220)
-else
-    CHOICE=$(printf "$MENU_ITEMS" | rofi -dmenu -p "Zasilanie QiuOS Lite" -theme-str 'window { width: 360px; } listview { lines: 4; }')
-fi
+CHOICE=$(printf "$MENU_ITEMS" | rofi -dmenu -p "QiuOS Lite" -theme-str 'window { width: 360px; } listview { lines: 4; }')
 
 case "$CHOICE" in
     *"Wylacz"*)
-        doas poweroff
+        sudo poweroff
         ;;
     *"Uruchom ponownie"*)
-        doas reboot
+        sudo reboot
         ;;
     *"Wyloguj"*)
-        if [ -n "$WAYLAND_DISPLAY" ]; then
-            hyprctl dispatch exit 2>/dev/null || loginctl terminate-user "$USER" 2>/dev/null || pkill -u "$USER"
-        else
-            openbox --exit 2>/dev/null || pkill -u "$USER"
-        fi
+        openbox --exit 2>/dev/null || pkill -u "$USER"
         ;;
     *"Zainstaluj"*)
-        if command -v xfce4-terminal >/dev/null 2>&1; then
-            xfce4-terminal --title="QiuOS Installer" -e /usr/local/bin/qiuos-install
-        else
-            foot --title "QiuOS Installer" -e /usr/local/bin/qiuos-install
-        fi
+        /usr/local/bin/qiuos-setup-gui --install &
         ;;
 esac

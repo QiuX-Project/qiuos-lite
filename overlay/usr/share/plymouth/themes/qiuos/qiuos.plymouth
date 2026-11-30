@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=QiuOS Violet
+Description=Minimalist glowing QiuX Project boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/qiuos
+ScriptFile=/usr/share/plymouth/themes/qiuos/qiuos.script
