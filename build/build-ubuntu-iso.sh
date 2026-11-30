@@ -26,6 +26,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
 
 # 2. Bootstrap minimal Ubuntu 24.04 (Noble Numbat)
 debootstrap --arch=amd64 --variant=minbase noble "$CHROOT" http://archive.ubuntu.com/ubuntu/
+chown root:root "$CHROOT"
 
 # 3. Mount virtual filesystems for chroot
 mount --bind /dev "$CHROOT/dev"
@@ -102,6 +103,7 @@ apt-get install -y --no-install-recommends \
 locale-gen en_US.UTF-8 pl_PL.UTF-8
 
 # Create live user 'qiu' (password: qiu) with passwordless sudo
+groupadd -f netdev
 if ! id qiu >/dev/null 2>&1; then
     useradd -m -s /bin/bash -G sudo,video,audio,netdev qiu
     echo "qiu:qiu" | chpasswd
