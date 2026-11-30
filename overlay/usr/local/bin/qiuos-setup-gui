@@ -120,9 +120,12 @@ class QiuOSSetupWindow(Gtk.Window):
 
         logo_path = "/usr/share/plymouth/themes/qiuos/qiuos-logo.png"
         if os.path.exists(logo_path):
-            pix = Gdk.pixbuf_new_from_file_at_scale(logo_path, 110, 110, True)
-            img = Gtk.Image.new_from_pixbuf(pix)
-            box.pack_start(img, False, False, 0)
+            try:
+                pix = Gdk.pixbuf_new_from_file_at_scale(logo_path, 110, 110, True)
+                img = Gtk.Image.new_from_pixbuf(pix)
+                box.pack_start(img, False, False, 0)
+            except Exception:
+                pass
 
         title = Gtk.Label(label="Witaj w QiuOS Lite")
         title.get_style_context().add_class("title")

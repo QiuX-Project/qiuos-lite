@@ -1,6 +1,26 @@
 #!/bin/sh
 # QiuOS Lite Graphical Desktop Session (Ubuntu Edition)
+
+# Start D-Bus session if not already running (required for gsettings, Plank, Thunar)
+if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
+    eval "$(dbus-launch --sh-syntax)"
+    export DBUS_SESSION_BUS_ADDRESS
+fi
+
 xsetroot -cursor_name left_ptr 2>/dev/null || true
+
+# Apply Papirus-Dark icons & QiuOS-Violet Plank Dock settings
+gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' 2>/dev/null || true
+gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark' 2>/dev/null || true
+
+# Configure Plank dock (QiuOS-Violet glass theme, zoom, centered icons)
+PLANK_SCHEMA="net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/"
+gsettings set "$PLANK_SCHEMA" theme 'QiuOS-Violet' 2>/dev/null || true
+gsettings set "$PLANK_SCHEMA" icon-size 44 2>/dev/null || true
+gsettings set "$PLANK_SCHEMA" zoom-enabled true 2>/dev/null || true
+gsettings set "$PLANK_SCHEMA" zoom-percent 135 2>/dev/null || true
+gsettings set "$PLANK_SCHEMA" hide-mode 'none' 2>/dev/null || true
+gsettings set "$PLANK_SCHEMA" dock-items "['01-apps.dockitem', '02-files.dockitem', '03-browser.dockitem', '04-terminal.dockitem', '05-install.dockitem', '06-power.dockitem']" 2>/dev/null || true
 
 # Best VMware / Monitor resolution
 xrandr -s 1920x1080 2>/dev/null || xrandr -s 1440x900 2>/dev/null || xrandr -s 1366x768 2>/dev/null || xrandr -s 1280x720 2>/dev/null || true
@@ -11,13 +31,13 @@ feh --bg-fill /usr/share/backgrounds/qiuos/qiuos-cyber.png 2>/dev/null || true
 # Compositor (blur, rounded corners, shadows)
 picom --config ~/.config/picom/picom.conf -b 2>/dev/null || true
 
-# Sleek Top Bar + Real Floating Bottom Dock (Plank)
+# Top Bar + Real Floating Bottom Dock (Plank)
 tint2 -c ~/.config/tint2/top.tint2rc &
 plank &
 
-# Show clean Live vs Setup Welcome Window on Live boot
+# Launch Welcome / Setup Installer window on Live boot
 if [ -d /run/live ] || grep -q "boot=live" /proc/cmdline 2>/dev/null; then
-    (sleep 0.8 && /usr/local/bin/qiuos-setup-gui) &
+    (sleep 1 && python3 /usr/local/bin/qiuos-setup-gui >/tmp/qiuos-setup.log 2>&1) &
 fi
 
 exec openbox

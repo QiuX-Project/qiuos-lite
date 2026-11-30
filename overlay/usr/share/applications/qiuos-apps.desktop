@@ -1,8 +1,8 @@
 [Desktop Entry]
-Name=QiuOS Aplikacje
+Name=Aplikacje
 Comment=Launcher aplikacji QiuOS Lite
 Exec=rofi -show drun
-Icon=start-here
+Icon=view-app-grid-symbolic
 Terminal=false
 Type=Application
 Categories=System;

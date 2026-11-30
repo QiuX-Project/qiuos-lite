@@ -88,11 +88,16 @@ apt-get install -y --no-install-recommends \
     falkon \
     htop \
     papirus-icon-theme \
+    adwaita-icon-theme \
     fonts-jetbrains-mono \
+    dbus-x11 \
+    dconf-cli \
     python3 \
     python3-pip \
     python3-gi \
+    python3-gi-cairo \
     gir1.2-gtk-3.0 \
+    gir1.2-gdkpixbuf-2.0 \
     python3-tk \
     network-manager \
     pulseaudio \
