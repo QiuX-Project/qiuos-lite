@@ -41,7 +41,9 @@ fi
 
 # 3. Prepare abuild signing keys (required by mkimage.sh)
 if [ ! -d /root/.abuild ] || [ -z "$(ls -A /root/.abuild/*.rsa 2>/dev/null || true)" ]; then
-    abuild-keygen -i -a -n
+    abuild-keygen -a -n
+    mkdir -p /etc/apk/keys
+    cp /root/.abuild/*.rsa.pub /etc/apk/keys/
 fi
 
 # 4. Clone official Alpine aports scripts for v3.21
