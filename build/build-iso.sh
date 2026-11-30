@@ -50,7 +50,7 @@ fi
 APORTS_DIR="/tmp/aports"
 rm -rf "$APORTS_DIR"
 git clone --depth 1 --branch "${ALPINE_VER}-stable" \
-    https://gitlab.alpinelinux.org/alpine/aports.git "$APORTS_DIR"
+    https://github.com/alpinelinux/aports.git "$APORTS_DIR"
 
 # 5. Install QiuOS Lite profile & overlay generator into aports/scripts
 cp "$REPO_ROOT/build/mkimg.qiuos.sh" "$APORTS_DIR/scripts/mkimg.qiuos.sh"
