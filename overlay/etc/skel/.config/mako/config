@@ -1,0 +1,13 @@
+# QiuOS Lite (Violet Edition) - Mako Notification Daemon
+font=JetBrainsMono Nerd Font 10
+background-color=#120A24EE
+text-color=#F3E8FF
+border-color=#A855F7
+border-size=2
+border-radius=12
+padding=12
+margin=14
+default-timeout=4500
+max-visible=3
+layer=overlay
+anchor=top-right

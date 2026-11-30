@@ -1,0 +1,31 @@
+/* QiuOS Lite (Violet Edition) - GTK3 Purple Accent Overrides (Thunar & apps) */
+@define-color theme_selected_bg_color #9333ea;
+@define-color theme_selected_fg_color #ffffff;
+@define-color accent_bg_color #a855f7;
+@define-color accent_fg_color #ffffff;
+
+window,
+.background {
+    background-color: #120b22;
+    color: #f3e8ff;
+}
+
+headerbar,
+.titlebar {
+    background: linear-gradient(180deg, #1e1238, #160d2b);
+    border-bottom: 1px solid rgba(168, 85, 247, 0.35);
+    color: #f3e8ff;
+}
+
+.sidebar,
+placessidebar {
+    background-color: #160d2b;
+    border-right: 1px solid rgba(168, 85, 247, 0.22);
+}
+
+row:selected,
+treeview.view:selected,
+iconview:selected {
+    background-color: #9333ea;
+    color: #ffffff;
+}

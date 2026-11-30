@@ -1,0 +1,67 @@
+{
+  "layer": "top",
+  "position": "bottom",
+  "height": 48,
+  "margin-bottom": 10,
+  "spacing": 8,
+  "exclusive": false,
+
+  "modules-center": [
+    "custom/apps",
+    "custom/terminal",
+    "custom/files",
+    "custom/monitor",
+    "custom/welcome",
+    "custom/install",
+    "custom/dockpower"
+  ],
+
+  "custom/apps": {
+    "format": "◈",
+    "tooltip": true,
+    "tooltip-format": "Aplikacje QiuOS (SUPER + Spacja)",
+    "on-click": "wofi --show drun"
+  },
+
+  "custom/terminal": {
+    "format": "󰆍",
+    "tooltip": true,
+    "tooltip-format": "Terminal Foot (SUPER + Enter)",
+    "on-click": "foot"
+  },
+
+  "custom/files": {
+    "format": "󰉋",
+    "tooltip": true,
+    "tooltip-format": "Pliki Thunar (SUPER + E)",
+    "on-click": "thunar"
+  },
+
+  "custom/monitor": {
+    "format": "󰍛",
+    "tooltip": true,
+    "tooltip-format": "Monitor systemu (htop)",
+    "on-click": "foot --title 'QiuOS Monitor' -e htop"
+  },
+
+  "custom/welcome": {
+    "format": "󰒓",
+    "tooltip": true,
+    "tooltip-format": "QiuOS Lite — Pomoc i skroty (SUPER + H)",
+    "on-click": "foot --title 'QiuOS Welcome' -e /usr/local/bin/qiuos-welcome"
+  },
+
+  "custom/install": {
+    "format": "󰆓",
+    "tooltip": true,
+    "tooltip-format": "Zainstaluj QiuOS Lite na dysk",
+    "on-click": "foot --title 'QiuOS Installer' -e /usr/local/bin/qiuos-install"
+  },
+
+  "custom/dockpower": {
+    "format": "⏻",
+    "tooltip": true,
+    "tooltip-format": "Menu zasilania (SUPER + Shift + E)",
+    "on-click": "/usr/local/bin/qiuos-powermenu"
+  }
+}

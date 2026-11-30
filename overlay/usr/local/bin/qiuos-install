@@ -1,0 +1,26 @@
+#!/bin/sh
+# QiuOS Lite (Violet Edition) - Guided Disk Installer
+
+clear
+printf "\033[1;35m"
+cat << 'EOF'
+  ╔══════════════════════════════════════════════════════════════╗
+  ║   ◈  QiuOS Lite 1.0 (Violet) — Instalator Systemowy          ║
+  ╚══════════════════════════════════════════════════════════════╝
+EOF
+printf "\033[0m"
+cat << 'EOF'
+
+  Ten kreator uruchomi oficjalny instalator Alpine Linux (setup-alpine),
+  ktory zainstaluje QiuOS Lite na wybranym dysku (np. sda / nvme0n1).
+
+  Wskazowki dla VMware:
+    • Klawiatura: pl / pl
+    • Hostname: qiuos-lite
+    • Dysk: wybierz 'sda' (lub 'nvme0n1') i tryb 'sys'
+
+EOF
+printf "  Nacisnij [Enter], aby rozpoczac instalacje (lub Ctrl+C, aby anulowac)..."
+read -r _
+
+exec doas setup-alpine

@@ -1,0 +1,52 @@
+/* QiuOS Lite (Violet Edition) - Wofi Purple Glass Launcher */
+window {
+    margin: 0px;
+    border: 2px solid #a855f7;
+    border-radius: 16px;
+    background-color: rgba(16, 10, 30, 0.93);
+    font-family: "JetBrainsMono Nerd Font", monospace;
+    font-size: 14px;
+}
+
+#input {
+    margin: 12px;
+    padding: 10px 14px;
+    border: 1px solid rgba(232, 121, 249, 0.55);
+    border-radius: 10px;
+    color: #f3e8ff;
+    background-color: rgba(31, 18, 56, 0.92);
+}
+
+#inner-box {
+    margin: 6px 12px 12px 12px;
+    background-color: transparent;
+}
+
+#outer-box {
+    margin: 4px;
+    background-color: transparent;
+}
+
+#scroll {
+    margin: 0px;
+}
+
+#text {
+    margin: 6px 8px;
+    color: #e9d5ff;
+}
+
+#entry {
+    padding: 6px 10px;
+    border-radius: 10px;
+}
+
+#entry:selected {
+    background: linear-gradient(90deg, rgba(147, 51, 234, 0.55), rgba(217, 70, 239, 0.45));
+    border: 1px solid rgba(240, 171, 252, 0.65);
+}
+
+#entry:selected #text {
+    color: #ffffff;
+    font-weight: 700;
+}

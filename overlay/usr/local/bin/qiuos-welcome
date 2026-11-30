@@ -1,0 +1,33 @@
+#!/bin/sh
+# QiuOS Lite (Violet Edition) - Welcome & Quick Shortcuts Card
+
+clear
+fastfetch 2>/dev/null || true
+
+printf "\033[1;35m"
+cat << 'EOF'
+  ═══════════════════════════════════════════════════════════════════
+   ◈  WITAMY W QiuOS Lite 1.0 (Violet Edition)
+  ═══════════════════════════════════════════════════════════════════
+EOF
+printf "\033[0m"
+
+cat << 'EOF'
+  Najwazniejsze skroty klawiszowe (SUPER = klawisz Windows):
+
+    SUPER + Enter        Otworz terminal (Foot)
+    SUPER + Spacja / D   Menu aplikacji (Wofi)
+    SUPER + E            Menedzer plikow (Thunar)
+    SUPER + Q            Zamknij aktywne okno
+    SUPER + F            Pelny ekran
+    SUPER + V            Okno plywajace / kafelkowe
+    SUPER + 1..5         Przelacz pulpit (Workspace)
+    SUPER + Shift + E    Menu zasilania (Wylacz / Restart / Instalator)
+    SUPER + H            Pokaz te pomoc ponownie
+
+  Mozesz tez klikac ikony na dolnym fioletowym docku lub gornym pasku!
+  Instalacja na dysk: wpisz 'qiuos-install' lub kliknij ikone na docku.
+  Nacisnij [Enter], aby zamknac to okno...
+EOF
+
+read -r _

@@ -1,0 +1,7 @@
+NAME="QiuOS Lite"
+ID=qiuos
+ID_LIKE=alpine
+VERSION_ID=1.0
+PRETTY_NAME="QiuOS Lite 1.0 (Violet Edition)"
+HOME_URL="https://github.com/qiuos/qiuos-lite"
+ANSI_COLOR="1;35"

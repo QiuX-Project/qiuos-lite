@@ -1,0 +1,20 @@
+#!/bin/sh
+# QiuOS Lite - Wofi Cyber Power Menu
+
+CHOICE=$(printf "󰐥  Wylacz komputer\n󰜉  Uruchom ponownie\n󰍃  Wyloguj sesje\n󰆓  Zainstaluj QiuOS na dysk" | \
+    wofi --dmenu --prompt "Zasilanie QiuOS Lite" --width 340 --height 220)
+
+case "$CHOICE" in
+    *"Wylacz"*)
+        doas poweroff
+        ;;
+    *"Uruchom ponownie"*)
+        doas reboot
+        ;;
+    *"Wyloguj"*)
+        hyprctl dispatch exit
+        ;;
+    *"Zainstaluj"*)
+        foot --title "QiuOS Installer" -e /usr/local/bin/qiuos-install
+        ;;
+esac

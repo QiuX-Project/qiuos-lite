@@ -1,0 +1,39 @@
+#!/bin/sh
+# QiuOS Lite First-Boot Initialization (OpenRC local.d)
+# Runs automatically during boot before login prompt.
+
+set -e
+
+# 1. Create default live user 'qiu' if missing
+if ! id qiu >/dev/null 2>&1; then
+    adduser -D -g "QiuOS User" -s /bin/sh qiu
+    echo "qiu:qiu" | chpasswd
+    for grp in wheel video audio input seat netdev; do
+        addgroup "$grp" 2>/dev/null || true
+        adduser qiu "$grp" 2>/dev/null || true
+    done
+    # Copy Cyber Hyprland configs from /etc/skel
+    cp -a /etc/skel/. /home/qiu/
+    chown -R qiu:qiu /home/qiu
+fi
+
+# 2. Ensure XDG runtime dir permissions are clean for non-systemd Wayland
+mkdir -p /run/user/1000
+chown qiu:qiu /run/user/1000
+chmod 0700 /run/user/1000
+
+# 3. Load VMware/VirtualBox/QEMU DRM graphics modules if present
+modprobe vmwgfx 2>/dev/null || true
+modprobe virtio_gpu 2>/dev/null || true
+modprobe qxl 2>/dev/null || true
+modprobe bochs 2>/dev/null || true
+
+# 4. Start VMware Tools daemon if running inside VMware
+if [ -x /usr/bin/vmtoolsd ] && grep -qi vmware /sys/class/dmi/id/sys_vendor 2>/dev/null; then
+    /usr/bin/vmtoolsd --background /run/vmtoolsd.pid 2>/dev/null || true
+fi
+
+# 5. Ensure permissions on QiuOS scripts
+chmod +x /usr/local/bin/qiuos-* 2>/dev/null || true
+
+exit 0
