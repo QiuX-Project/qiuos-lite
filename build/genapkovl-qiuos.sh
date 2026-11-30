@@ -55,7 +55,6 @@ cat > "$tmp/etc/inittab" <<'EOF'
 
 tty1::respawn:/sbin/agetty --autologin qiu --noclear tty1 38400 linux
 tty2::respawn:/sbin/getty 38400 tty2
-tty3::respawn:/sbin/getty 38400 tty3
 
 ::ctrlaltdel:/sbin/reboot
 ::shutdown:/sbin/openrc shutdown
@@ -86,14 +85,25 @@ networkmanager-openrc
 networkmanager-cli
 networkmanager-wifi
 wpa_supplicant
+linux-firmware-none
+xf86-video-vmware
+xf86-video-modesetting
+xf86-video-vesa
 mesa-dri-gallium
 mesa-egl
 mesa-vulkan-swrast
+xorg-server
+xinit
+openbox
+obconf
+tint2
+feh
+rofi
+picom
 wayland
 xwayland
 open-vm-tools
 labwc
-hyprland
 waybar
 wofi
 mako

@@ -1,8 +1,11 @@
 #!/bin/sh
 # ==============================================================================
-#  QiuOS Lite 1.0 (Violet Edition) - Robust Wayland Session Launcher
-#  Supports both Labwc (100% stable in VM without 3D) and Hyprland
+#  QiuOS Lite 1.0 (Violet Edition) - Bulletproof GUI Session Launcher
+#  Detects DRM device. If KMS/Wayland DRM is missing, instantly starts X11 desktop!
 # ==============================================================================
+
+# Clear any console garbage
+clear
 
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
 if [ ! -d "$XDG_RUNTIME_DIR" ]; then
@@ -11,31 +14,24 @@ if [ ! -d "$XDG_RUNTIME_DIR" ]; then
     chmod 0700 "$XDG_RUNTIME_DIR"
 fi
 
-export XDG_SESSION_TYPE=wayland
-export MOZ_ENABLE_WAYLAND=1
-export QT_QPA_PLATFORM=wayland
-export GDK_BACKEND=wayland,x11
+# Load DRM / Framebuffer modules
+modprobe vmwgfx 2>/dev/null || true
+modprobe bochs 2>/dev/null || true
+modprobe virtio_gpu 2>/dev/null || true
 
-# Software rendering fallback for VMs (VMware, VirtualBox, QEMU)
-export WLR_NO_HARDWARE_CURSORS=1
-export WLR_RENDERER_ALLOW_SOFTWARE=1
-export LIBGL_ALWAYS_SOFTWARE=1
-export AQ_NO_ATOMIC=1
-
-# Audio
-if command -v pipewire >/dev/null 2>&1; then
-    pipewire >/dev/null 2>&1 &
-    wireplumber >/dev/null 2>&1 &
-fi
-
-# Always prioritize Labwc for rock-solid stability in VMware
-if command -v labwc >/dev/null 2>&1; then
+# Check if DRM device (/dev/dri/card0) exists
+if [ -e /dev/dri/card0 ] && command -v labwc >/dev/null 2>&1; then
+    # Wayland session
+    export XDG_SESSION_TYPE=wayland
     export XDG_CURRENT_DESKTOP=wlroots
+    export MOZ_ENABLE_WAYLAND=1
+    export QT_QPA_PLATFORM=wayland
+    export GDK_BACKEND=wayland,x11
+    export WLR_NO_HARDWARE_CURSORS=1
+    export WLR_RENDERER_ALLOW_SOFTWARE=1
+    export LIBGL_ALWAYS_SOFTWARE=1
     exec dbus-run-session labwc
-elif command -v Hyprland >/dev/null 2>&1; then
-    export XDG_CURRENT_DESKTOP=Hyprland
-    export XDG_SESSION_DESKTOP=Hyprland
-    exec dbus-run-session Hyprland
 else
-    exec /bin/sh
+    # 100% Rock-Solid Fallback: X11 Desktop (starts everywhere, even on raw BIOS VESA/VGA!)
+    exec startx /usr/local/bin/qiuos-xsession
 fi

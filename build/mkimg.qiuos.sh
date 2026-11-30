@@ -11,10 +11,10 @@ profile_qiuos() {
     hostname="qiuos-lite"
     apkovl="genapkovl-qiuos.sh"
 
-    # Kernel command line: quiet boot + enable DRM KMS for VMware/QEMU/real GPUs
-    kernel_cmdline="quiet"
+    # Kernel command line: completely quiet boot (no text spam)
+    kernel_cmdline="quiet loglevel=0 console=tty2 splash vt.global_cursor_default=0"
 
-    # Offline package pool embedded inside the ISO (boots into full desktop offline!)
+    # Offline package pool embedded inside the ISO
     apks="$apks
         alpine-base
         doas
@@ -32,14 +32,25 @@ profile_qiuos() {
         networkmanager-cli
         networkmanager-wifi
         wpa_supplicant
+        linux-firmware-none
+        xf86-video-vmware
+        xf86-video-modesetting
+        xf86-video-vesa
         mesa-dri-gallium
         mesa-egl
         mesa-vulkan-swrast
+        xorg-server
+        xinit
+        openbox
+        obconf
+        tint2
+        feh
+        rofi
+        picom
         wayland
         xwayland
         open-vm-tools
         labwc
-        hyprland
         waybar
         wofi
         mako

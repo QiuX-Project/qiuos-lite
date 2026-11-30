@@ -1,0 +1,22 @@
+#!/bin/sh
+# QiuOS Lite X11 Session (starts purple desktop on ANY display/VM)
+clear
+xsetroot -cursor_name left_ptr 2>/dev/null || true
+
+# Set 1080p resolution if available
+xrandr -s 1920x1080 2>/dev/null || xrandr -s 1366x768 2>/dev/null || xrandr -s 1280x720 2>/dev/null || true
+
+# Set QiuX purple wallpaper
+feh --bg-fill /usr/share/backgrounds/qiuos/qiuos-cyber.png 2>/dev/null || true
+
+# Compositor for smooth purple transparency/rounded corners
+picom -b --experimental-backends 2>/dev/null || picom -b 2>/dev/null || true
+
+# Start bottom dock & top panel
+tint2 -c ~/.config/tint2/tint2rc &
+
+# Welcome popup
+foot --title "QiuOS Welcome" -e /usr/local/bin/qiuos-welcome &
+
+# Window manager
+exec openbox

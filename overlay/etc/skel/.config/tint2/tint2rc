@@ -1,0 +1,41 @@
+# QiuOS Lite - Tint2 Purple Glass Dock/Panel
+# Backgrounds
+rounded = 12
+border_width = 1
+border_sides = tblr
+background_color = #100a1e 85
+border_color = #a855f7 50
+background_color_hover = #100a1e 95
+border_color_hover = #e879f9 70
+
+# Panel
+panel_items = LTSC
+panel_position = bottom center horizontal
+panel_size = 80% 48
+panel_margin = 0 12
+panel_padding = 6 4 6
+panel_background_id = 1
+wm_menu = 1
+panel_dock = 0
+panel_layer = top
+
+# Taskbar
+taskbar_mode = single_desktop
+taskbar_padding = 4 2 4
+task_icon = 1
+task_text = 1
+task_centered = 1
+task_maximum_size = 140 38
+task_padding = 4 4
+
+# Clock
+time1_format = %H:%M  •  %d %b
+time1_font = JetBrainsMono Nerd Font Bold 10
+clock_font_color = #ffffff 100
+clock_padding = 10 4
+
+# Launcher
+launcher_padding = 8 4
+launcher_background_id = 0
+launcher_icon_size = 24
+launcher_item_app = /usr/share/applications/thunar.desktop
