@@ -1,7 +1,7 @@
 #!/bin/sh
 # ==============================================================================
-#  QiuOS Lite Smart Wayland / Hyprland Session Launcher
-#  Automatically detects VMware / VirtualBox / QEMU and enables safe rendering
+#  QiuOS Lite 1.0 (Violet Edition) - Robust Wayland Session Launcher
+#  Supports both Labwc (100% stable in VM without 3D) and Hyprland
 # ==============================================================================
 
 export XDG_RUNTIME_DIR="/run/user/$(id -u)"
@@ -12,38 +12,30 @@ if [ ! -d "$XDG_RUNTIME_DIR" ]; then
 fi
 
 export XDG_SESSION_TYPE=wayland
-export XDG_CURRENT_DESKTOP=Hyprland
-export XDG_SESSION_DESKTOP=Hyprland
 export MOZ_ENABLE_WAYLAND=1
 export QT_QPA_PLATFORM=wayland
 export GDK_BACKEND=wayland,x11
 
-# Detect Virtual Machine (VMware, VirtualBox, QEMU, KVM, Hyper-V)
-IS_VM=0
-for f in /sys/class/dmi/id/sys_vendor /sys/class/dmi/id/product_name /sys/class/dmi/id/board_vendor; do
-    if [ -r "$f" ] && grep -Eqi "vmware|virtualbox|qemu|kvm|bochs|innotek|microsoft" "$f"; then
-        IS_VM=1
-        break
-    fi
-done
+# Software rendering fallback for VMs (VMware, VirtualBox, QEMU)
+export WLR_NO_HARDWARE_CURSORS=1
+export WLR_RENDERER_ALLOW_SOFTWARE=1
+export LIBGL_ALWAYS_SOFTWARE=1
+export AQ_NO_ATOMIC=1
 
-if [ "$IS_VM" -eq 1 ]; then
-    # Essential for smooth Hyprland startup inside VMware/VirtualBox/QEMU
-    export WLR_NO_HARDWARE_CURSORS=1
-    export WLR_RENDERER_ALLOW_SOFTWARE=1
-    export AQ_NO_ATOMIC=1
-
-    # If hardware 3D acceleration is not available in VM, fall back to Mesa llvmpipe
-    if [ ! -e /dev/dri/renderD128 ]; then
-        export LIBGL_ALWAYS_SOFTWARE=1
-    fi
-fi
-
-# Start PipeWire audio in background if available
+# Audio
 if command -v pipewire >/dev/null 2>&1; then
     pipewire >/dev/null 2>&1 &
     wireplumber >/dev/null 2>&1 &
 fi
 
-# Launch Hyprland inside a D-Bus session
-exec dbus-run-session Hyprland
+# Always prioritize Labwc for rock-solid stability in VMware
+if command -v labwc >/dev/null 2>&1; then
+    export XDG_CURRENT_DESKTOP=wlroots
+    exec dbus-run-session labwc
+elif command -v Hyprland >/dev/null 2>&1; then
+    export XDG_CURRENT_DESKTOP=Hyprland
+    export XDG_SESSION_DESKTOP=Hyprland
+    exec dbus-run-session Hyprland
+else
+    exec /bin/sh
+fi

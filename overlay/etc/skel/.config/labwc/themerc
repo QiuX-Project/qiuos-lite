@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_theme xmlns="http://openbox.org/3.4/rc">
+  <name>QiuOS-Violet</name>
+  <author>QiuX Project</author>
+  <theme>
+    <border.width>2</border.width>
+    <border.color>#A855F7</border.color>
+    <title.height>28</title.height>
+    <window.active.border.color>#E879F9</window.active.border.color>
+    <window.inactive.border.color>#3B2259</window.inactive.border.color>
+    <window.active.title.bg.color>#180F2B</window.active.title.bg.color>
+    <window.inactive.title.bg.color>#10081C</window.inactive.title.bg.color>
+    <window.active.label.text.color>#FFFFFF</window.active.label.text.color>
+    <window.inactive.label.text.color>#9D7EC2</window.inactive.label.text.color>
+    <corner.radius>12</corner.radius>
+  </theme>
+</openbox_theme>

@@ -1,0 +1,7 @@
+#!/bin/sh
+# QiuOS Lite Autostart for Labwc
+swaybg -i /usr/share/backgrounds/qiuos/qiuos-cyber.png -m fill &
+waybar &
+waybar -c ~/.config/waybar/dock.jsonc -s ~/.config/waybar/dock.css &
+mako &
+foot --title "QiuOS Welcome" -e /usr/local/bin/qiuos-welcome &

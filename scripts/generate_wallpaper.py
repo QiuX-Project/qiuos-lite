@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
-QiuOS Lite 1.0 (Violet Edition) - Procedural 1920x1080 Purple Wallpaper Generator
-Generates a lush Deep Amethyst / Royal Violet / Neon Orchid aurora PNG wallpaper
-using only Python's standard library (zero external dependencies).
+QiuX Project / QiuOS Lite 1.0 (Violet Edition) - 1920x1080 Wallpaper
+Features stylish QiuX Project branding, glowing neon purple emblem & typography.
 """
 
 import math
@@ -29,11 +28,56 @@ def write_png(path: str, width: int, height: int, rgb_rows: list[bytes]) -> None
         f.write(png)
 
 
+# Simple 5x7 bitmap font for "QIUX PROJECT" & "QIUOS LITE"
+FONT_5X7 = {
+    'Q': [0b01110, 0b10001, 0b10001, 0b10001, 0b10101, 0b01110, 0b00001],
+    'I': [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b11111],
+    'U': [0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
+    'X': [0b10001, 0b10001, 0b01010, 0b00100, 0b01010, 0b10001, 0b10001],
+    'P': [0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000],
+    'R': [0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001],
+    'O': [0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
+    'J': [0b00111, 0b00010, 0b00010, 0b00010, 0b00010, 0b10010, 0b01100],
+    'E': [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111],
+    'C': [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
+    'T': [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
+    'S': [0b01111, 0b10000, 0b10000, 0b01110, 0b00001, 0b00001, 0b11110],
+    'L': [0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b11111],
+    ' ': [0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000],
+}
+
+
+def draw_text_grid(text: str, scale: int):
+    grid = {}
+    cursor_x = 0
+    total_w = len(text) * (5 * scale + 2 * scale)
+    total_h = 7 * scale
+    for ch in text.upper():
+        rows = FONT_5X7.get(ch, FONT_5X7[' '])
+        for r_idx, r_val in enumerate(rows):
+            for c_idx in range(5):
+                if (r_val >> (4 - c_idx)) & 1:
+                    for sy in range(scale):
+                        for sx in range(scale):
+                            grid[(cursor_x + c_idx * scale + sx, r_idx * scale + sy)] = True
+        cursor_x += 5 * scale + 2 * scale
+    return grid, total_w, total_h
+
+
 def generate_wallpaper(output_path: str, width: int = 1920, height: int = 1080) -> None:
-    cx, cy = width * 0.5, height * 0.5
-    p1_x, p1_y = width * 0.25, height * 0.28   # Royal Violet glow
-    p2_x, p2_y = width * 0.76, height * 0.70   # Neon Orchid/Magenta glow
-    p3_x, p3_y = width * 0.50, height * 0.48   # Subtle Amethyst core
+    cx, cy = width * 0.5, height * 0.44
+
+    # Pre-render text
+    text_main = "QIUX PROJECT"
+    text_sub = "QIUOS LITE"
+    grid_main, w_main, h_main = draw_text_grid(text_main, scale=6)
+    grid_sub, w_sub, h_sub = draw_text_grid(text_sub, scale=3)
+
+    offset_main_x = int(cx - w_main / 2)
+    offset_main_y = int(cy + 130)
+
+    offset_sub_x = int(cx - w_sub / 2)
+    offset_sub_y = int(cy + 195)
 
     inv_w = 1.0 / width
     inv_h = 1.0 / height
@@ -42,68 +86,72 @@ def generate_wallpaper(output_path: str, width: int = 1920, height: int = 1080) 
     for y in range(height):
         row = bytearray(width * 3)
         yn = y * inv_h
-        dy1 = (y - p1_y) * inv_h
-        dy2 = (y - p2_y) * inv_h
-        dy3 = (y - p3_y) * inv_h
         dy_m = y - cy
-        y_grid = (y % 72) == 0
+        y_grid = (y % 60) == 0
 
         for x in range(width):
             xn = x * inv_w
-            dx1 = (x - p1_x) * inv_w
-            dx2 = (x - p2_x) * inv_w
-            dx3 = (x - p3_x) * inv_w
-
-            # Deep void purple base (#0B0614 -> #1B0D33)
-            t = xn * 0.4 + yn * 0.6
-            r = 12.0 + t * 18.0
-            g = 6.0 + t * 8.0
-            b = 24.0 + t * 34.0
-
-            # Smooth flowing purple aurora wave across the screen
-            wave = math.sin(xn * 5.2 + yn * 2.4) * 0.5 + 0.5
-            aurora = math.exp(-((yn - (0.48 + 0.12 * math.sin(xn * 4.0))) ** 2) * 28.0)
-            r += aurora * (44.0 + wave * 34.0)
-            g += aurora * (10.0 + wave * 14.0)
-            b += aurora * (84.0 + wave * 42.0)
-
-            # Royal Violet nebula (top-left)
-            g1 = math.exp(-(dx1 * dx1 * 1.3 + dy1 * dy1 * 1.7) * 4.4)
-            r += g1 * 92.0
-            g += g1 * 28.0
-            b += g1 * 165.0
-
-            # Neon Orchid glow (bottom-right)
-            g2 = math.exp(-(dx2 * dx2 * 1.3 + dy2 * dy2 * 1.7) * 4.6)
-            r += g2 * 138.0
-            g += g2 * 30.0
-            b += g2 * 155.0
-
-            # Soft central amethyst halo
-            g3 = math.exp(-(dx3 * dx3 * 2.2 + dy3 * dy3 * 2.2) * 5.0)
-            r += g3 * 36.0
-            g += g3 * 12.0
-            b += g3 * 64.0
-
-            # Ultra-subtle violet cyber grid
-            if y_grid or (x % 72) == 0:
-                r += 9.0
-                g += 4.0
-                b += 16.0
-
-            # Minimalist QiuOS geometric diamond emblem in center
             dx_m = x - cx
+
+            # Rich deep violet / obsidian background
+            t = xn * 0.4 + yn * 0.6
+            r = 14.0 + t * 14.0
+            g = 8.0 + t * 6.0
+            b = 28.0 + t * 30.0
+
+            # Central intense purple nebula glow
+            dist_sq = (dx_m * inv_w * 2.2) ** 2 + (dy_m * inv_h * 2.8) ** 2
+            glow = math.exp(-dist_sq * 3.8)
+            r += glow * 110.0
+            g += glow * 35.0
+            b += glow * 175.0
+
+            # Subtle grid
+            if y_grid or (x % 60) == 0:
+                r += 7.0
+                g += 3.0
+                b += 14.0
+
+            # --- BIG GLOWING QIU-X EMBLEM ---
+            # Diamond ring
             manhattan = abs(dx_m) + abs(dy_m)
-            if 168.0 <= manhattan <= 174.0:
-                blend = (dx_m + 174.0) / 348.0
-                blend = 0.0 if blend < 0.0 else (1.0 if blend > 1.0 else blend)
-                r = r * 0.25 + (168.0 * (1.0 - blend) + 232.0 * blend) * 0.75
-                g = g * 0.25 + (85.0 * (1.0 - blend) + 121.0 * blend) * 0.75
-                b = b * 0.25 + (247.0 * (1.0 - blend) + 249.0 * blend) * 0.75
-            elif 196.0 <= manhattan <= 198.5:
-                r += 54.0
-                g += 20.0
-                b += 86.0
+            if 95.0 <= manhattan <= 104.0:
+                r = 230.0
+                g = 120.0
+                b = 255.0
+            elif 88.0 <= manhattan <= 111.0:
+                r += 45.0
+                g += 15.0
+                b += 70.0
+
+            # Glowing 'X' inside diamond
+            if abs(dy_m) <= 55 and abs(dx_m) <= 55:
+                if abs(abs(dx_m) - abs(dy_m)) <= 5.5:
+                    r = 245.0
+                    g = 180.0
+                    b = 255.0
+                elif abs(abs(dx_m) - abs(dy_m)) <= 12.0:
+                    r += 60.0
+                    g += 20.0
+                    b += 90.0
+
+            # Draw "QIUX PROJECT" text
+            tx = x - offset_main_x
+            ty = y - offset_main_y
+            if 0 <= tx < w_main and 0 <= ty < h_main:
+                if (tx, ty) in grid_main:
+                    r = 255.0
+                    g = 230.0
+                    b = 255.0
+
+            # Draw "QIUOS LITE" text
+            sx = x - offset_sub_x
+            sy = y - offset_sub_y
+            if 0 <= sx < w_sub and 0 <= sy < h_sub:
+                if (sx, sy) in grid_sub:
+                    r = 220.0
+                    g = 140.0
+                    b = 255.0
 
             idx = x * 3
             row[idx] = 255 if r > 255 else (0 if r < 0 else int(r))
@@ -113,7 +161,7 @@ def generate_wallpaper(output_path: str, width: int = 1920, height: int = 1080) 
         rows.append(bytes(row))
 
     write_png(output_path, width, height, rows)
-    print(f"Generated purple QiuOS Lite wallpaper: {output_path} ({width}x{height})")
+    print(f"Generated QiuX logo wallpaper: {output_path} ({width}x{height})")
 
 
 if __name__ == "__main__":

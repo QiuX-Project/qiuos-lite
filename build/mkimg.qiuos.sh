@@ -38,6 +38,7 @@ profile_qiuos() {
         wayland
         xwayland
         open-vm-tools
+        labwc
         hyprland
         waybar
         wofi

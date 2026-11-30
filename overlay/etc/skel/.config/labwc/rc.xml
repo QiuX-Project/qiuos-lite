@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<labwc_config>
+  <theme>
+    <name>QiuOS-Violet</name>
+    <cornerRadius>12</cornerRadius>
+  </theme>
+  <keyboard>
+    <default />
+    <keybind key="W-Return"><action name="Execute" command="foot" /></keybind>
+    <keybind key="W-d"><action name="Execute" command="wofi --show drun" /></keybind>
+    <keybind key="W-space"><action name="Execute" command="wofi --show drun" /></keybind>
+    <keybind key="W-e"><action name="Execute" command="thunar" /></keybind>
+    <keybind key="W-q"><action name="Close" /></keybind>
+    <keybind key="W-f"><action name="ToggleFullscreen" /></keybind>
+    <keybind key="W-S-e"><action name="Execute" command="/usr/local/bin/qiuos-powermenu" /></keybind>
+    <keybind key="W-h"><action name="Execute" command="foot --title 'QiuOS Welcome' -e /usr/local/bin/qiuos-welcome" /></keybind>
+  </keyboard>
+</labwc_config>
