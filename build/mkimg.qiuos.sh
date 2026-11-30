@@ -42,7 +42,6 @@ profile_qiuos() {
         xorg-server
         xinit
         openbox
-        obconf
         tint2
         feh
         rofi
