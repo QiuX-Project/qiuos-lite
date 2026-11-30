@@ -29,6 +29,7 @@ apk add --no-cache \
     grub-efi \
     mtools \
     dosfstools \
+    doas \
     git \
     bash \
     python3
