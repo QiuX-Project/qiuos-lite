@@ -70,6 +70,7 @@ apt-get install -y --no-install-recommends \
     rsync \
     dosfstools \
     plymouth \
+    plymouth-themes \
     plymouth-label \
     xorg \
     xserver-xorg-video-vmware \
@@ -129,7 +130,10 @@ autologin-user-timeout=0
 user-session=qiuos
 EOF
 
-# Set QiuOS Violet Plymouth Boot Splash (glowing QiuX logo only)
+# Set QiuOS Violet Plymouth Boot Splash (glowing QiuX Project logo + framebuffer)
+mkdir -p /etc/initramfs-tools/conf.d
+echo "FRAMEBUFFER=y" > /etc/initramfs-tools/conf.d/splash
+printf "vmwgfx\nfbcon\n" >> /etc/initramfs-tools/modules
 update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth \
     /usr/share/plymouth/themes/qiuos/qiuos.plymouth 200
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/qiuos/qiuos.plymouth
@@ -154,10 +158,12 @@ cp "$CHROOT"/boot/initrd.img-* "$ISO_DIR/live/initrd"
 # 9. Pack root filesystem into squashfs
 mksquashfs "$CHROOT" "$ISO_DIR/live/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
 
-# 10. Configure clean GRUB bootloader (zero console text, straight to Plymouth logo)
+# 10. Configure clean GRUB bootloader (graphical framebuffer straight to Plymouth QiuX logo)
 cat > "$ISO_DIR/boot/grub/grub.cfg" <<'EOF'
-set timeout=2
+set timeout=1
 set default=0
+set gfxmode=1024x768,auto
+set gfxpayload=keep
 
 menuentry "QiuOS Lite — Uruchom (Live / Instalator)" {
     linux /live/vmlinuz boot=live components quiet splash vt.global_cursor_default=0 loglevel=0
