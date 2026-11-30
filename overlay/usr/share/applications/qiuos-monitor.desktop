@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Monitor Systemu
+Comment=Monitor zasobow htop
+Exec=xfce4-terminal --title="QiuOS Monitor" -e htop
+Icon=utilities-system-monitor
+Terminal=false
+Type=Application
+Categories=System;

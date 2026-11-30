@@ -44,8 +44,10 @@ profile_qiuos() {
         openbox
         tint2
         feh
-        rofi
+        rofi-wayland
         picom
+        xfce4-terminal
+        zsh
         wayland
         xwayland
         open-vm-tools

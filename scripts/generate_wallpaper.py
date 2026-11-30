@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-QiuX Project / QiuOS Lite 1.0 (Violet Edition) - 1920x1080 Wallpaper
-Features stylish QiuX Project branding, glowing neon purple emblem & typography.
+QiuOS Lite 1.0 (Violet Edition) - 1920x1080 Low-Poly Purple Cyber Wallpaper
+Generates a crisp, smooth anti-aliased 3D low-poly violet/magenta mountain
+landscape with glowing neon horizon (zero pixelated bitmap text).
 """
 
 import math
@@ -28,140 +29,151 @@ def write_png(path: str, width: int, height: int, rgb_rows: list[bytes]) -> None
         f.write(png)
 
 
-# Simple 5x7 bitmap font for "QIUX PROJECT" & "QIUOS LITE"
-FONT_5X7 = {
-    'Q': [0b01110, 0b10001, 0b10001, 0b10001, 0b10101, 0b01110, 0b00001],
-    'I': [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b11111],
-    'U': [0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
-    'X': [0b10001, 0b10001, 0b01010, 0b00100, 0b01010, 0b10001, 0b10001],
-    'P': [0b11110, 0b10001, 0b10001, 0b11110, 0b10000, 0b10000, 0b10000],
-    'R': [0b11110, 0b10001, 0b10001, 0b11110, 0b10100, 0b10010, 0b10001],
-    'O': [0b01110, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
-    'J': [0b00111, 0b00010, 0b00010, 0b00010, 0b00010, 0b10010, 0b01100],
-    'E': [0b11111, 0b10000, 0b10000, 0b11110, 0b10000, 0b10000, 0b11111],
-    'C': [0b01110, 0b10001, 0b10000, 0b10000, 0b10000, 0b10001, 0b01110],
-    'T': [0b11111, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
-    'S': [0b01111, 0b10000, 0b10000, 0b01110, 0b00001, 0b00001, 0b11110],
-    'L': [0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b10000, 0b11111],
-    ' ': [0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000, 0b00000],
-}
+def _edge(ax: float, ay: float, bx: float, by: float, px: float, py: float) -> float:
+    return (px - ax) * (by - ay) - (py - ay) * (bx - ax)
 
 
-def draw_text_grid(text: str, scale: int):
-    grid = {}
-    cursor_x = 0
-    total_w = len(text) * (5 * scale + 2 * scale)
-    total_h = 7 * scale
-    for ch in text.upper():
-        rows = FONT_5X7.get(ch, FONT_5X7[' '])
-        for r_idx, r_val in enumerate(rows):
-            for c_idx in range(5):
-                if (r_val >> (4 - c_idx)) & 1:
-                    for sy in range(scale):
-                        for sx in range(scale):
-                            grid[(cursor_x + c_idx * scale + sx, r_idx * scale + sy)] = True
-        cursor_x += 5 * scale + 2 * scale
-    return grid, total_w, total_h
+def _rasterize_triangle(
+    buf: bytearray,
+    width: int,
+    height: int,
+    p0: tuple[float, float],
+    p1: tuple[float, float],
+    p2: tuple[float, float],
+    color: tuple[int, int, int],
+) -> None:
+    x0, y0 = p0
+    x1, y1 = p1
+    x2, y2 = p2
+    area = _edge(x0, y0, x1, y1, x2, y2)
+    if abs(area) < 1e-3:
+        return
+    if area < 0:
+        x1, y1, x2, y2 = x2, y2, x1, y1
+        area = -area
+
+    min_x = max(0, int(math.floor(min(x0, x1, x2))))
+    max_x = min(width - 1, int(math.ceil(max(x0, x1, x2))))
+    min_y = max(0, int(math.floor(min(y0, y1, y2))))
+    max_y = min(height - 1, int(math.ceil(max(y0, y1, y2))))
+
+    r, g, b = color
+    for y in range(min_y, max_y + 1):
+        py = y + 0.5
+        row_off = y * width * 3
+        for x in range(min_x, max_x + 1):
+            px = x + 0.5
+            w0 = _edge(x1, y1, x2, y2, px, py)
+            w1 = _edge(x2, y2, x0, y0, px, py)
+            w2 = _edge(x0, y0, x1, y1, px, py)
+            if w0 >= -0.5 and w1 >= -0.5 and w2 >= -0.5:
+                idx = row_off + x * 3
+                buf[idx] = r
+                buf[idx + 1] = g
+                buf[idx + 2] = b
 
 
 def generate_wallpaper(output_path: str, width: int = 1920, height: int = 1080) -> None:
-    cx, cy = width * 0.5, height * 0.44
+    buf = bytearray(width * height * 3)
 
-    # Pre-render text
-    text_main = "QIUX PROJECT"
-    text_sub = "QIUOS LITE"
-    grid_main, w_main, h_main = draw_text_grid(text_main, scale=6)
-    grid_sub, w_sub, h_sub = draw_text_grid(text_sub, scale=3)
-
-    offset_main_x = int(cx - w_main / 2)
-    offset_main_y = int(cy + 130)
-
-    offset_sub_x = int(cx - w_sub / 2)
-    offset_sub_y = int(cy + 195)
-
+    # 1. Smooth deep violet -> magenta horizon sky gradient + subtle stars
     inv_w = 1.0 / width
     inv_h = 1.0 / height
-
-    rows: list[bytes] = []
     for y in range(height):
-        row = bytearray(width * 3)
         yn = y * inv_h
-        dy_m = y - cy
-        y_grid = (y % 60) == 0
-
+        row_off = y * width * 3
+        # Horizon glow peaks around y = 0.62
+        h_glow = math.exp(-((yn - 0.62) ** 2) * 14.0)
         for x in range(width):
             xn = x * inv_w
-            dx_m = x - cx
+            # Left/right slight cyan-indigo & magenta tint
+            r = 12.0 + yn * 26.0 + h_glow * 128.0 + (xn * 18.0)
+            g = 8.0 + yn * 10.0 + h_glow * 42.0 + ((1.0 - xn) * 16.0)
+            b = 32.0 + yn * 48.0 + h_glow * 168.0
 
-            # Rich deep violet / obsidian background
-            t = xn * 0.4 + yn * 0.6
-            r = 14.0 + t * 14.0
-            g = 8.0 + t * 6.0
-            b = 28.0 + t * 30.0
+            # Subtle deterministic stars in upper sky
+            if yn < 0.58:
+                h = ((x * 73856093) ^ (y * 19349663)) & 0xFFFF
+                if h < 14:
+                    spark = (14 - h) * 14.0
+                    r += spark * 0.85
+                    g += spark * 0.75
+                    b += spark
 
-            # Central intense purple nebula glow
-            dist_sq = (dx_m * inv_w * 2.2) ** 2 + (dy_m * inv_h * 2.8) ** 2
-            glow = math.exp(-dist_sq * 3.8)
-            r += glow * 110.0
-            g += glow * 35.0
-            b += glow * 175.0
+            idx = row_off + x * 3
+            buf[idx] = 255 if r > 255 else int(r)
+            buf[idx + 1] = 255 if g > 255 else int(g)
+            buf[idx + 2] = 255 if b > 255 else int(b)
 
-            # Subtle grid
-            if y_grid or (x % 60) == 0:
-                r += 7.0
-                g += 3.0
-                b += 14.0
+    # 2. Low-Poly 3D Crystal Mountains (back ridge + front ridge)
+    # Back ridge (violet-indigo silhouettes)
+    back_peaks = [
+        (0, 740), (140, 560), (290, 670), (470, 480), (650, 630),
+        (860, 520), (1050, 650), (1280, 460), (1490, 610), (1710, 490), (1920, 680),
+    ]
+    for i in range(len(back_peaks) - 1):
+        ax, ay = back_peaks[i]
+        bx, by = back_peaks[i + 1]
+        mx = (ax + bx) * 0.5
+        my = max(ay, by) + 170
+        _rasterize_triangle(buf, width, height, (ax, ay), (bx, by), (mx, my), (48, 22, 92))
+        _rasterize_triangle(buf, width, height, (ax, ay), (mx, my), (ax, 1080), (36, 16, 72))
+        _rasterize_triangle(buf, width, height, (bx, by), (bx, 1080), (mx, my), (62, 26, 114))
 
-            # --- BIG GLOWING QIU-X EMBLEM ---
-            # Diamond ring
-            manhattan = abs(dx_m) + abs(dy_m)
-            if 95.0 <= manhattan <= 104.0:
-                r = 230.0
-                g = 120.0
-                b = 255.0
-            elif 88.0 <= manhattan <= 111.0:
-                r += 45.0
-                g += 15.0
-                b += 70.0
+    # Front crystal low-poly mesh (faceted neon purple, magenta & deep obsidian facets)
+    cols = 13
+    rows_m = 5
+    pts: list[list[tuple[float, float]]] = []
+    for r_i in range(rows_m):
+        row_pts: list[tuple[float, float]] = []
+        base_y = 610 + r_i * 120
+        for c_i in range(cols):
+            x = (c_i / (cols - 1)) * width
+            # Deterministic organic jitter for interior points
+            if 0 < c_i < cols - 1:
+                x += math.sin(c_i * 2.1 + r_i * 1.7) * 52.0
+            if r_i == 0:
+                y = base_y + math.sin(c_i * 1.35) * 95.0 - abs(math.cos(c_i * 0.8)) * 55.0
+            elif r_i == rows_m - 1:
+                y = float(height)
+            else:
+                y = base_y + math.cos(c_i * 1.9 + r_i * 2.3) * 45.0
+            row_pts.append((x, y))
+        pts.append(row_pts)
 
-            # Glowing 'X' inside diamond
-            if abs(dy_m) <= 55 and abs(dx_m) <= 55:
-                if abs(abs(dx_m) - abs(dy_m)) <= 5.5:
-                    r = 245.0
-                    g = 180.0
-                    b = 255.0
-                elif abs(abs(dx_m) - abs(dy_m)) <= 12.0:
-                    r += 60.0
-                    g += 20.0
-                    b += 90.0
+    for r_i in range(rows_m - 1):
+        for c_i in range(cols - 1):
+            p00 = pts[r_i][c_i]
+            p10 = pts[r_i][c_i + 1]
+            p01 = pts[r_i + 1][c_i]
+            p11 = pts[r_i + 1][c_i + 1]
 
-            # Draw "QIUX PROJECT" text
-            tx = x - offset_main_x
-            ty = y - offset_main_y
-            if 0 <= tx < w_main and 0 <= ty < h_main:
-                if (tx, ty) in grid_main:
-                    r = 255.0
-                    g = 230.0
-                    b = 255.0
+            # Compute facet lighting from top-center-right light source
+            for tri, flip in [((p00, p10, p11), 0), ((p00, p11, p01), 1)]:
+                cx_t = (tri[0][0] + tri[1][0] + tri[2][0]) / 3.0
+                cy_t = (tri[0][1] + tri[1][1] + tri[2][1]) / 3.0
+                slope = (tri[1][1] - tri[0][1]) / max(20.0, abs(tri[1][0] - tri[0][0]))
+                light = 0.5 + 0.35 * math.sin(cx_t * 0.004 + flip * 1.4) - slope * 0.25
+                light = max(0.08, min(1.0, light))
+                depth_fade = max(0.25, 1.0 - (cy_t - 580.0) / 620.0)
 
-            # Draw "QIUOS LITE" text
-            sx = x - offset_sub_x
-            sy = y - offset_sub_y
-            if 0 <= sx < w_sub and 0 <= sy < h_sub:
-                if (sx, sy) in grid_sub:
-                    r = 220.0
-                    g = 140.0
-                    b = 255.0
+                # Rich cyber purple-orchid-indigo palette
+                cr = int(18 + light * 125 * depth_fade + (28 if flip == 0 else 6))
+                cg = int(10 + light * 38 * depth_fade + (12 if cx_t < width * 0.35 else 0))
+                cb = int(34 + light * 185 * depth_fade + (24 if cx_t > width * 0.55 else 10))
+                _rasterize_triangle(
+                    buf,
+                    width,
+                    height,
+                    tri[0],
+                    tri[1],
+                    tri[2],
+                    (min(255, cr), min(255, cg), min(255, cb)),
+                )
 
-            idx = x * 3
-            row[idx] = 255 if r > 255 else (0 if r < 0 else int(r))
-            row[idx + 1] = 255 if g > 255 else (0 if g < 0 else int(g))
-            row[idx + 2] = 255 if b > 255 else (0 if b < 0 else int(b))
-
-        rows.append(bytes(row))
-
-    write_png(output_path, width, height, rows)
-    print(f"Generated QiuX logo wallpaper: {output_path} ({width}x{height})")
+    rgb_rows = [bytes(buf[y * width * 3 : (y + 1) * width * 3]) for y in range(height)]
+    write_png(output_path, width, height, rgb_rows)
+    print(f"Generated low-poly purple cyber wallpaper: {output_path} ({width}x{height})")
 
 
 if __name__ == "__main__":

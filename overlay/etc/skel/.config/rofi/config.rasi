@@ -1,0 +1,63 @@
+/* QiuOS Lite (Violet Edition) - Rofi Purple Glass Launcher */
+configuration {
+    modi: "drun,run";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    display-drun: "◈ Aplikacje";
+    drun-display-format: "{name}";
+    font: "JetBrainsMono Nerd Font 11";
+}
+
+* {
+    bg: #120924ee;
+    bg-alt: #241442cc;
+    fg: #f3e8ff;
+    accent: #a855f7;
+    orchid: #e879f9;
+    background-color: transparent;
+    text-color: @fg;
+}
+
+window {
+    width: 480px;
+    background-color: @bg;
+    border: 2px solid;
+    border-color: @accent;
+    border-radius: 16px;
+    padding: 14px;
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border: 1px solid;
+    border-color: @orchid;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 0 0 12px 0;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @orchid;
+    margin: 0 10px 0 0;
+}
+
+listview {
+    lines: 7;
+    scrollbar: false;
+}
+
+element {
+    padding: 8px 12px;
+    border-radius: 10px;
+}
+
+element selected {
+    background-color: #7e22ceaa;
+    text-color: #ffffff;
+}
+
+element-icon {
+    size: 24px;
+    margin: 0 10px 0 0;
+}

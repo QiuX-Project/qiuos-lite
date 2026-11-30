@@ -1,22 +1,28 @@
 #!/bin/sh
-# QiuOS Lite X11 Session (starts purple desktop on ANY display/VM)
+# QiuOS Lite X11 Session (Violet Edition - Full Rice Desktop)
 clear
 xsetroot -cursor_name left_ptr 2>/dev/null || true
 
-# Set 1080p resolution if available
-xrandr -s 1920x1080 2>/dev/null || xrandr -s 1366x768 2>/dev/null || xrandr -s 1280x720 2>/dev/null || true
+# Set best resolution for VMware / QEMU / bare-metal
+xrandr -s 1920x1080 2>/dev/null || xrandr -s 1440x900 2>/dev/null || xrandr -s 1366x768 2>/dev/null || xrandr -s 1280x720 2>/dev/null || true
 
-# Set QiuX purple wallpaper
+# Set crisp low-poly purple cyber wallpaper
 feh --bg-fill /usr/share/backgrounds/qiuos/qiuos-cyber.png 2>/dev/null || true
 
-# Compositor for smooth purple transparency/rounded corners
-picom -b --experimental-backends 2>/dev/null || picom -b 2>/dev/null || true
+# Start Picom compositor (blur, rounded corners, transparency, shadows)
+picom --config ~/.config/picom/picom.conf -b 2>/dev/null || true
 
-# Start bottom dock & top panel
-tint2 -c ~/.config/tint2/tint2rc &
+# Start Top Bar & Floating Bottom Glass Dock
+tint2 -c ~/.config/tint2/top.tint2rc &
+tint2 -c ~/.config/tint2/dock.tint2rc &
 
-# Welcome popup
-foot --title "QiuOS Welcome" -e /usr/local/bin/qiuos-welcome &
+# Launch File Manager & Transparent Zsh Terminal on first view (like a full Linux desktop)
+(
+    sleep 1
+    thunar ~ >/dev/null 2>&1 &
+    sleep 0.4
+    xfce4-terminal --geometry=88x24+70+90 >/dev/null 2>&1 &
+) &
 
 # Window manager
 exec openbox

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=QiuOS Pomoc
+Comment=Skroty klawiszowe i informacje
+Exec=xfce4-terminal --title="QiuOS Welcome" -e /usr/local/bin/qiuos-welcome
+Icon=help-about
+Terminal=false
+Type=Application
+Categories=System;

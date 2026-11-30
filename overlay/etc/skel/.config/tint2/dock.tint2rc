@@ -1,0 +1,40 @@
+# QiuOS Lite (Violet Edition) - Floating Bottom Glass Dock
+# Background 1: Dock pill
+rounded = 16
+border_width = 1
+border_sides = TBLR
+background_color = #120924 88
+border_color = #a855f7 60
+
+# Background 2: Icon hover
+rounded = 10
+border_width = 1
+border_sides = TBLR
+background_color = #9333ea 55
+border_color = #e879f9 75
+
+# Panel
+panel_items = L
+panel_position = bottom center horizontal
+panel_size = 330 56
+panel_margin = 0 12
+panel_padding = 12 6 8
+panel_background_id = 1
+wm_menu = 0
+panel_dock = 0
+panel_layer = top
+strut_policy = none
+
+# Launcher Icons (Papirus-Dark)
+launcher_padding = 10 4 10
+launcher_background_id = 0
+launcher_icon_theme = Papirus-Dark
+launcher_icon_size = 38
+launcher_icon_asb = 100 0 0
+launcher_tooltip = 1
+launcher_item_app = /usr/share/applications/qiuos-apps.desktop
+launcher_item_app = /usr/share/applications/thunar.desktop
+launcher_item_app = /usr/share/applications/qiuos-terminal.desktop
+launcher_item_app = /usr/share/applications/qiuos-monitor.desktop
+launcher_item_app = /usr/share/applications/qiuos-welcome.desktop
+launcher_item_app = /usr/share/applications/qiuos-power.desktop

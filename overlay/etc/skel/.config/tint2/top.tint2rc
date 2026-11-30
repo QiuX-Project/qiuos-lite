@@ -1,0 +1,87 @@
+# QiuOS Lite (Violet Edition) - Top Bar (full-width dark purple glass)
+# Background 1: Top bar
+rounded = 0
+border_width = 1
+border_sides = B
+background_color = #0e081a 88
+border_color = #a855f7 45
+
+# Background 2: Active task pill
+rounded = 6
+border_width = 1
+border_sides = TBLR
+background_color = #7e22ce 45
+border_color = #c084fc 60
+
+# Background 3: QiuX badge
+rounded = 6
+border_width = 0
+background_color = #9333ea 85
+
+# Panel
+panel_items = ETECEES
+panel_position = top center horizontal
+panel_size = 100% 32
+panel_margin = 0 0
+panel_padding = 10 4 8
+panel_background_id = 1
+wm_menu = 1
+panel_dock = 0
+panel_layer = top
+strut_policy = follow_size
+
+# Exec 1 (Left): QiuOS Menu Pill
+execp = new
+execp_command = echo "◈ QiuOS Lite"
+execp_interval = 0
+execp_has_icon = 0
+execp_font = JetBrainsMono Nerd Font Bold 9.5
+execp_font_color = #ffffff 100
+execp_background_id = 3
+execp_padding = 10 3
+execp_lclick_command = rofi -show drun
+
+# Taskbar (active windows)
+taskbar_mode = single_desktop
+taskbar_padding = 6 2 4
+taskbar_background_id = 0
+taskbar_active_background_id = 2
+task_icon = 1
+task_text = 1
+task_centered = 0
+task_maximum_size = 170 24
+task_padding = 6 2 4
+task_font = JetBrainsMono Nerd Font 9
+task_font_color = #d8b4fe 90
+task_active_font_color = #ffffff 100
+
+# Clock (Center)
+time1_format = %d %b %Y  |  %H:%M
+time1_font = JetBrainsMono Nerd Font Bold 9.5
+clock_font_color = #f3e8ff 100
+clock_padding = 12 2
+clock_lclick_command = xfce4-terminal --title="QiuOS Monitor" -e htop
+
+# Exec 2 (Right): CPU & RAM
+execp = new
+execp_command = awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{printf "RAM %.0fMB", (t-a)/1024}' /proc/meminfo
+execp_interval = 3
+execp_has_icon = 0
+execp_font = JetBrainsMono Nerd Font 9
+execp_font_color = #c084fc 100
+execp_padding = 6 2
+execp_lclick_command = xfce4-terminal --title="QiuOS Monitor" -e htop
+
+# Exec 3 (Right): Power button
+execp = new
+execp_command = echo "⏻"
+execp_interval = 0
+execp_has_icon = 0
+execp_font = JetBrainsMono Nerd Font Bold 11
+execp_font_color = #f0abfc 100
+execp_padding = 8 2
+execp_lclick_command = /usr/local/bin/qiuos-powermenu
+
+# Systray
+systray_padding = 6 2 4
+systray_icon_size = 18

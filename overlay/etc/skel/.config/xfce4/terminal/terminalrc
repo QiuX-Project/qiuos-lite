@@ -1,0 +1,26 @@
+[Configuration]
+FontName=JetBrainsMono Nerd Font 10
+MiscAlwaysShowTabs=FALSE
+MiscBell=FALSE
+MiscBordersDirty=TRUE
+MiscCursorBlinks=TRUE
+MiscCursorShape=TERMINAL_CURSOR_SHAPE_IBEAM
+MiscDefaultGeometry=96x26
+MiscInheritGeometry=FALSE
+MiscMenubarDefault=FALSE
+MiscMouseAutohide=FALSE
+MiscToolbarDefault=FALSE
+MiscConfirmClose=FALSE
+MiscCycleTabs=TRUE
+MiscTabCloseButtons=TRUE
+MiscTabCloseMiddleClick=TRUE
+MiscTabPosition=GTK_POS_TOP
+MiscHighlightUrls=TRUE
+ScrollingBar=TERMINAL_SCROLLBAR_NONE
+BackgroundMode=TERMINAL_BACKGROUND_TRANSPARENT
+BackgroundDarkness=0.880000
+ColorForeground=#f3e8ff
+ColorBackground=#120924
+ColorCursor=#e879f9
+ColorPalette=#1e1233;#f87171;#4ade80;#facc15;#818cf8;#c084fc;#e879f9;#e9d5ff;#4c3575;#fca5a5;#86efac;#fde047;#a5b4fc;#d8b4fe;#f5d0fe;#ffffff
+TabActivityColor=#e879f9
