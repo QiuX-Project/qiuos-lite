@@ -1,0 +1,34 @@
+# QiuOS 1.0 (Violet Edition) - Official Ubuntu GNOME dconf Defaults
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='Yaru-purple-dark'
+icon-theme='Yaru-purple-dark'
+accent-color='purple'
+font-name='Ubuntu 11'
+
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/qiuos/qiuos-cyber.png'
+picture-uri-dark='file:///usr/share/backgrounds/qiuos/qiuos-cyber.png'
+picture-options='zoom'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/qiuos/qiuos-cyber.png'
+
+[org/gnome/desktop/wm/preferences]
+button-layout='appmenu:minimize,maximize,close'
+
+[org/gnome/shell]
+favorite-apps=['org.gnome.Nautilus.desktop', 'org.kde.falkon.desktop', 'org.gnome.Terminal.desktop', 'qiuos-install.desktop', 'gnome-control-center.desktop']
+
+[org/gnome/shell/extensions/dash-to-dock]
+dock-position='BOTTOM'
+extend-height=false
+dash-max-icon-size=44
+transparency-mode='FIXED'
+background-opacity=0.82
+custom-background-color=true
+background-color='rgb(18,9,36)'
+show-apps-at-top=false
+dock-fixed=true
+autohide=false
+intellihide=false

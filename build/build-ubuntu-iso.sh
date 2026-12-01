@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
-#  QiuOS 1.0 (Ubuntu 24.04 LTS Base) — Full Desktop + Purple Overlay ISO Builder
-#  Full XFCE4 (Start Menu, Wi-Fi, Audio, Window Buttons) + Plank Dock + Picom
-#  Graphical GRUB + Plymouth QiuX Project Boot Splash + GTK3 Setup/Live GUI
+#  QiuOS 1.0 (Full Ubuntu 24.04 LTS Desktop + Yaru-Purple-Dark Overlay)
+#  Real Ubuntu GNOME (Settings, Wi-Fi, Bluetooth, Dock, Window Buttons, Apps)
+#  + Graphical GRUB + Plymouth QiuX Project Boot Splash + GTK3 Setup/Live GUI
 # ==============================================================================
 set -euo pipefail
 
@@ -14,7 +14,7 @@ ISO_DIR="$WORK_DIR/iso"
 ISO_NAME="qiuos-1.0-amd64.iso"
 
 echo "============================================================"
-echo "  ◈ Building QiuOS 1.0 (Ubuntu 24.04 LTS + XFCE4 Violet)"
+echo "  ◈ Building FULL QiuOS 1.0 (Ubuntu 24.04 LTS Desktop)"
 echo "============================================================"
 
 rm -rf "$WORK_DIR"
@@ -26,7 +26,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
     debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools
 
 # 2. Bootstrap Ubuntu 24.04 (Noble Numbat)
-debootstrap --arch=amd64 --variant=minbase noble "$CHROOT" http://archive.ubuntu.com/ubuntu/
+debootstrap --arch=amd64 noble "$CHROOT" http://archive.ubuntu.com/ubuntu/
 chown root:root "$CHROOT"
 
 # 3. Mount virtual filesystems for chroot
@@ -43,29 +43,25 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# 4. Copy QiuOS overlay (wallpapers, Plymouth theme, XFCE4 Violet configs, Plank dock, Setup GUI)
-cp -a "$REPO_ROOT/overlay/." "$CHROOT/"
-find "$CHROOT/etc" "$CHROOT/usr/local/bin" "$CHROOT/usr/share/plymouth" "$CHROOT/usr/share/applications" "$CHROOT/usr/share/plank" -type f 2>/dev/null | while IFS= read -r f; do
-    sed -i 's/\r$//' "$f" 2>/dev/null || true
-done
-chmod 0755 "$CHROOT/usr/local/bin/qiuos-"*
-
-# 5. Configure apt repositories inside chroot
+# 4. Configure apt repositories inside chroot
 cat > "$CHROOT/etc/apt/sources.list" <<'EOF'
 deb http://archive.ubuntu.com/ubuntu/ noble main restricted universe multiverse
 deb http://archive.ubuntu.com/ubuntu/ noble-updates main restricted universe multiverse
 deb http://security.ubuntu.com/ubuntu/ noble-security main restricted universe multiverse
 EOF
 
-# 6. Install full XFCE4 desktop, Plymouth, LightDM, Wi-Fi, Audio, Plank, Python 3 & apps
+# 5. Install FULL Ubuntu 24.04 Desktop (ubuntu-desktop-minimal) + Plymouth + Apps
 chroot "$CHROOT" /bin/bash -e <<'CHROOT_EOF'
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 
-apt-get install -y --no-install-recommends \
+apt-get install -y \
     linux-image-generic \
     live-boot \
-    systemd-sysv \
+    ubuntu-desktop-minimal \
+    yaru-theme-gtk \
+    yaru-theme-icon \
+    yaru-theme-gnome-shell \
     grub-pc \
     parted \
     rsync \
@@ -73,33 +69,7 @@ apt-get install -y --no-install-recommends \
     plymouth \
     plymouth-themes \
     plymouth-label \
-    xorg \
-    xserver-xorg-video-vmware \
-    xserver-xorg-video-vesa \
-    xfce4 \
-    xfce4-whiskermenu-plugin \
-    xfce4-pulseaudio-plugin \
-    xfce4-power-manager \
-    xfce4-notifyd \
-    network-manager \
-    network-manager-gnome \
-    pulseaudio \
-    pavucontrol \
-    lightdm \
-    lightdm-gtk-greeter \
-    picom \
-    plank \
-    rofi \
-    thunar \
-    xfce4-terminal \
-    mousepad \
     falkon \
-    htop \
-    papirus-icon-theme \
-    adwaita-icon-theme \
-    fonts-jetbrains-mono \
-    dbus-x11 \
-    dconf-cli \
     python3 \
     python3-pip \
     python3-gi \
@@ -107,12 +77,21 @@ apt-get install -y --no-install-recommends \
     gir1.2-gtk-3.0 \
     gir1.2-gdkpixbuf-2.0 \
     python3-tk \
-    sudo \
-    locales \
-    open-vm-tools-desktop
+    open-vm-tools-desktop \
+    locales
 
 locale-gen en_US.UTF-8 pl_PL.UTF-8
+CHROOT_EOF
 
+# 6. Copy QiuOS overlay (Plymouth QiuX theme, Wallpaper, GNOME dconf purple defaults, Setup GUI)
+cp -a "$REPO_ROOT/overlay/." "$CHROOT/"
+find "$CHROOT/etc" "$CHROOT/usr/local/bin" "$CHROOT/usr/share/plymouth" "$CHROOT/usr/share/applications" -type f 2>/dev/null | while IFS= read -r f; do
+    sed -i 's/\r$//' "$f" 2>/dev/null || true
+done
+chmod 0755 "$CHROOT/usr/local/bin/qiuos-"*
+
+# 7. Finalize branding, user, GDM3 autologin, dconf, and Plymouth inside chroot
+chroot "$CHROOT" /bin/bash -e <<'CHROOT_EOF'
 # Brand OS as QiuOS 1.0
 cat > /etc/os-release <<'OSREL'
 PRETTY_NAME="QiuOS 1.0 (Ubuntu 24.04 LTS)"
@@ -134,19 +113,17 @@ fi
 echo "qiu ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/qiu
 chmod 0440 /etc/sudoers.d/qiu
 
-# Copy desktop & dock configs to user 'qiu'
-cp -a /etc/skel/. /home/qiu/
-mkdir -p /home/qiu/Desktop /home/qiu/Documents /home/qiu/Downloads /home/qiu/Music /home/qiu/Pictures /home/qiu/Videos
-chown -R qiu:qiu /home/qiu
-
-# Configure LightDM autologin directly into real XFCE4 session (Start Menu, Wi-Fi, Window Buttons!)
-mkdir -p /etc/lightdm/lightdm.conf.d
-cat > /etc/lightdm/lightdm.conf.d/50-qiuos.conf <<'EOF'
-[Seat:*]
-autologin-user=qiu
-autologin-user-timeout=0
-user-session=xfce
+# Configure GDM3 autologin directly into real Ubuntu GNOME desktop
+mkdir -p /etc/gdm3
+cat > /etc/gdm3/custom.conf <<'EOF'
+[daemon]
+AutomaticLoginEnable=True
+AutomaticLogin=qiu
+WaylandEnable=false
 EOF
+
+# Compile GNOME dconf purple overlay defaults
+dconf update
 
 # Set QiuOS Plymouth Boot Splash (glowing QiuX Project logo + framebuffer)
 mkdir -p /etc/initramfs-tools/conf.d
@@ -157,26 +134,26 @@ update-alternatives --install /usr/share/plymouth/themes/default.plymouth defaul
 update-alternatives --set default.plymouth /usr/share/plymouth/themes/qiuos/qiuos.plymouth
 update-initramfs -u -k all
 
-# Enable NetworkManager & LightDM
+# Enable NetworkManager & GDM3
 systemctl enable NetworkManager
-systemctl enable lightdm
+systemctl enable gdm3
 
 # Clean apt cache
 apt-get clean
 rm -rf /var/lib/apt/lists/*
 CHROOT_EOF
 
-# 7. Unmount chroot virtual filesystems before packing squashfs
+# 8. Unmount chroot virtual filesystems before packing squashfs
 cleanup
 
-# 8. Copy kernel & initrd to ISO
+# 9. Copy kernel & initrd to ISO
 cp "$CHROOT"/boot/vmlinuz-* "$ISO_DIR/live/vmlinuz"
 cp "$CHROOT"/boot/initrd.img-* "$ISO_DIR/live/initrd"
 
-# 9. Pack root filesystem into squashfs
-mksquashfs "$CHROOT" "$ISO_DIR/live/filesystem.squashfs" -comp zstd -Xcompression-level 15 -noappend
+# 10. Pack root filesystem into squashfs
+mksquashfs "$CHROOT" "$ISO_DIR/live/filesystem.squashfs" -comp zstd -Xcompression-level 12 -noappend
 
-# 10. Configure graphical GRUB bootloader (loads video modules so Plymouth QiuX logo shows!)
+# 11. Configure graphical GRUB bootloader (loads video modules so Plymouth QiuX logo shows!)
 cat > "$ISO_DIR/boot/grub/grub.cfg" <<'EOF'
 insmod all_video
 insmod gfxterm
@@ -198,7 +175,7 @@ menuentry "QiuOS 1.0 — Tryb bezpiecznej grafiki" {
 }
 EOF
 
-# 11. Build hybrid BIOS + UEFI bootable ISO
+# 12. Build hybrid BIOS + UEFI bootable ISO
 grub-mkrescue -o "$OUT_DIR/$ISO_NAME" "$ISO_DIR" -- -volid "QIUOS"
 
 cd "$OUT_DIR"
