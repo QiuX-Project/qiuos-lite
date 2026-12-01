@@ -90,7 +90,7 @@ def list_disks() -> list[tuple[str, str]]:
 
 class QiuOSSetupWindow(Gtk.Window):
     def __init__(self, start_installer: bool = False):
-        super().__init__(title="QiuOS Lite 1.0 — QiuX Project")
+        super().__init__(title="QiuOS 1.0 — QiuX Project")
         self.set_default_size(520, 360)
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_resizable(False)
@@ -127,11 +127,11 @@ class QiuOSSetupWindow(Gtk.Window):
             except Exception:
                 pass
 
-        title = Gtk.Label(label="Witaj w QiuOS Lite")
+        title = Gtk.Label(label="Witaj w QiuOS")
         title.get_style_context().add_class("title")
         box.pack_start(title, False, False, 0)
 
-        sub = Gtk.Label(label="QiuX Project • Ubuntu Base • Wybierz tryb pracy:")
+        sub = Gtk.Label(label="QiuX Project • Ubuntu 24.04 • Wybierz tryb pracy:")
         sub.get_style_context().add_class("subtitle")
         box.pack_start(sub, False, False, 0)
 
@@ -160,7 +160,7 @@ class QiuOSSetupWindow(Gtk.Window):
         box.set_margin_start(36)
         box.set_margin_end(36)
 
-        title = Gtk.Label(label="Instalator QiuOS Lite (Setup)")
+        title = Gtk.Label(label="Instalator QiuOS (Setup)")
         title.get_style_context().add_class("title")
         box.pack_start(title, False, False, 0)
 

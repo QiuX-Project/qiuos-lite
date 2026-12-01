@@ -1,0 +1,9 @@
+button-title= QiuOS
+button-icon=view-app-grid-symbolic
+show-button-title=true
+show-button-icon=true
+launcher-show-name=true
+launcher-show-description=true
+menu-width=460
+menu-height=540
+menu-opacity=92

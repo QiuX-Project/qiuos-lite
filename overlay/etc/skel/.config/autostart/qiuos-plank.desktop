@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=QiuOS Dock (Plank)
+Exec=sh -c "sleep 1 && plank"
+X-GNOME-Autostart-enabled=true

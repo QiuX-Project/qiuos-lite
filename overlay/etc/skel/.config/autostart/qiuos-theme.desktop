@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=QiuOS Theme & Wallpaper Init
+Exec=sh -c "gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark'; gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita-dark'; gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ theme 'QiuOS-Violet'; gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ icon-size 44; gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ zoom-enabled true; gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ zoom-percent 135; gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ dock-items \"['01-apps.dockitem', '02-files.dockitem', '03-browser.dockitem', '04-terminal.dockitem', '05-install.dockitem', '06-power.dockitem']\"; xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image -s /usr/share/backgrounds/qiuos/qiuos-cyber.png"
+X-GNOME-Autostart-enabled=true

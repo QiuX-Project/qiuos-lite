@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=QiuOS Setup & Live Welcome
+Exec=sh -c "if [ -d /run/live ] || grep -q boot=live /proc/cmdline; then sleep 1 && python3 /usr/local/bin/qiuos-setup-gui; fi"
+X-GNOME-Autostart-enabled=true

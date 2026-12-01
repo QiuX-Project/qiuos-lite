@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=QiuOS Picom Compositor
+Exec=picom --config /home/qiu/.config/picom/picom.conf -b
+X-GNOME-Autostart-enabled=true

@@ -1,4 +1,4 @@
-name: Build QiuOS Lite ISO
+name: Build QiuOS ISO
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build-iso:
-    name: Build QiuOS Lite 1.0 (Ubuntu 24.04 amd64 ISO)
+    name: Build QiuOS 1.0 (Ubuntu 24.04 XFCE4 amd64 ISO)
     runs-on: ubuntu-latest
 
     steps:
@@ -23,7 +23,7 @@ jobs:
           sed -i 's/\r$//' build/build-ubuntu-iso.sh
           chmod +x build/build-ubuntu-iso.sh
 
-      - name: Build bootable Ubuntu-based QiuOS Lite ISO
+      - name: Build bootable Ubuntu-based QiuOS ISO
         run: |
           mkdir -p dist
           sudo OUT_DIR="$PWD/dist" bash build/build-ubuntu-iso.sh
@@ -33,11 +33,11 @@ jobs:
           ls -lh dist/
           cat dist/*.sha256
 
-      - name: Upload QiuOS Lite ISO Artifact
+      - name: Upload QiuOS ISO Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: qiuos-lite-1.0-amd64-iso
+          name: qiuos-1.0-amd64-iso
           path: |
-            dist/qiuos-lite-*.iso
-            dist/qiuos-lite-*.iso.sha256
+            dist/qiuos-*.iso
+            dist/qiuos-*.iso.sha256
           retention-days: 30
